@@ -304,7 +304,7 @@
               </div>
               <div class="event-row">
                 <span class="event-icon-gold">⏰</span>
-                <span class="event-text-secondary"><%= t('event.' + ev.key + '.time') %></span>
+                <span class="event-text-secondary"><%= (guest && guest.custom_time) ? guest.custom_time : t('event.' + ev.key + '.time') %></span>
               </div>
               <div class="event-row">
                 <span class="event-icon-gold">📍</span>

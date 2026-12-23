@@ -29,6 +29,7 @@ const exportService = {
       'Maks Pax',
       'No. HP',
       'Kategori',
+      'Waktu Khusus',
       'Tautan Undangan',
       'Status Dibagikan',
       'Waktu Dibagikan',
@@ -64,6 +65,7 @@ const exportService = {
         g.max_pax,
         g.phone || '',
         g.grp || '',
+        g.custom_time || '',
         url,
         sharedStatus,
         sharedAtFormatted,
@@ -96,6 +98,7 @@ const exportService = {
       { wch: 10 }, // Maks Pax
       { wch: 16 }, // Phone
       { wch: 16 }, // Kategori
+      { wch: 20 }, // Waktu Khusus
       { wch: 38 }, // URL
       { wch: 16 }, // Status Dibagikan
       { wch: 22 }, // Waktu Dibagikan

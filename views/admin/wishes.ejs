@@ -1,97 +1,86 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="<%= adminLang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Moderasi Ucapan — Admin Undangan</title>
+  <title><%= at('wishes.pageTitle') %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= Date.now() %>">
   <link rel="icon" type="image/svg+xml" href="/img/logo-fs-badge.svg?v=<%= Date.now() %>">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
 
-  <nav class="admin-nav">
-    <div class="admin-nav-brand">💍 Admin Undangan</div>
-    <div class="admin-nav-links">
-      <a href="/admin/guests">Daftar Tamu</a>
-      <a href="/admin/import">Import Spreadsheet</a>
-      <a href="/admin/rsvps">Rekap RSVP</a>
-      <a href="/admin/wishes" class="active">Moderasi Ucapan</a>
-      <a href="/admin/recordings">🎙️ Rekaman Suara</a>
-      <a href="/" target="_blank">Lihat Web ↗</a>
-      <a href="/admin/logout" style="color: #FFA39E;">Keluar</a>
-    </div>
-  </nav>
+  <%- include('_nav', { activePage: 'wishes', showExport: false }) %>
 
   <div class="admin-container">
     <div class="admin-card">
       <div class="admin-header-row">
         <div>
-          <h2 style="font-size: 1.15rem; margin: 0 0 0.25rem 0;">Moderasi Doa &amp; Ucapan Tamu (<%= wishes.length %>)</h2>
+          <h2 style="font-size: 1.15rem; margin: 0 0 0.25rem 0;"><%= at('wishes.heading') %> (<%= wishes.length %>)</h2>
           <p style="font-size: 0.85rem; color: var(--admin-text-sub); margin: 0;">
-            Anda dapat menyembunyikan ucapan yang tidak pantas agar tidak muncul di halaman website tamu.
+            <%= at('wishes.sub') %>
           </p>
         </div>
       </div>
 
-      <div class="admin-table-wrap">
+      <div class="admin-table-wrap" tabindex="0" role="region" aria-label="<%= at('wishes.heading') %>">
         <table class="admin-table">
           <thead>
             <tr>
-              <th>Waktu</th>
-              <th>Nama Tamu</th>
-              <th>Kehadiran</th>
-              <th>Isi Doa &amp; Ucapan</th>
-              <th>Status di Web</th>
-              <th style="text-align: right;">Aksi</th>
+              <th><%= at('rsvps.colTime') %></th>
+              <th><%= at('col.guest') %></th>
+              <th><%= at('modal.attendanceStatus').replace(':', '') %></th>
+              <th><%= at('wishes.colWish') %></th>
+              <th><%= at('wishes.colStatus') %></th>
+              <th style="text-align: right;"><%= at('col.actions') %></th>
             </tr>
           </thead>
           <tbody>
             <% if (wishes.length === 0) { %>
               <tr>
                 <td colspan="6" style="text-align: center; color: var(--admin-text-sub); padding: 2rem;">
-                  Belum ada doa dan ucapan yang masuk.
+                  <%= at('wishes.empty') %>
                 </td>
               </tr>
             <% } %>
 
             <% wishes.forEach(function(w) { %>
               <tr style="<%= w.is_hidden ? 'background: #FFF1F0; opacity: 0.8;' : '' %>">
-                <td style="white-space: nowrap; font-size: 0.78rem; color: var(--admin-text-sub);">
+                <td data-label="<%= at('rsvps.colTime') %>" style="white-space: nowrap; font-size: 0.78rem; color: var(--admin-text-sub);">
                   <%= w.created_at %>
                 </td>
-                <td>
+                <td class="cell-primary">
                   <strong><%= w.name %></strong>
                   <% if (w.grp) { %>
                     <span style="font-size: 0.75rem; color: var(--admin-text-sub); display: block;"><%= w.grp %></span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="<%= at('modal.attendanceStatus').replace(':', '') %>">
                   <% if (w.attending === 1) { %>
-                    <span class="badge badge-success">Hadir</span>
+                    <span class="badge badge-success"><%= at('badge.attending') %></span>
                   <% } else { %>
-                    <span class="badge badge-danger">Tidak Hadir</span>
+                    <span class="badge badge-danger"><%= at('badge.absent') %></span>
                   <% } %>
                 </td>
-                <td style="max-width: 360px; font-size: 0.9rem; line-height: 1.5;">
+                <td data-label="<%= at('wishes.colWish') %>" style="max-width: 360px; font-size: 0.9rem; line-height: 1.5;">
                   “<%= w.wish %>”
                 </td>
-                <td>
+                <td data-label="<%= at('wishes.colStatus') %>">
                   <% if (w.is_hidden === 1) { %>
-                    <span class="badge badge-danger">Disembunyikan</span>
+                    <span class="badge badge-danger"><%= at('wishes.hidden') %></span>
                   <% } else { %>
-                    <span class="badge badge-success">Tampil</span>
+                    <span class="badge badge-success"><%= at('wishes.visible') %></span>
                   <% } %>
                 </td>
-                <td style="text-align: right;">
+                <td class="cell-actions" data-label="<%= at('col.actions') %>" style="text-align: right;">
                   <form action="/admin/wishes/<%= w.id %>/toggle" method="POST" style="display: inline;">
                     <% if (w.is_hidden === 1) { %>
                       <button type="submit" class="btn-adm btn-adm-outline" style="color: var(--admin-success);">
-                        👁 Tampilkan
+                        <%= at('wishes.showBtn') %>
                       </button>
                     <% } else { %>
                       <button type="submit" class="btn-adm btn-adm-danger">
-                        🚫 Sembunyikan
+                        <%= at('wishes.hideBtn') %>
                       </button>
                     <% } %>
                   </form>

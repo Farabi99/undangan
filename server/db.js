@@ -60,6 +60,13 @@ try {
   // column already exists
 }
 
+// Safe column migration for per-guest custom event time override (NULL = use default event time)
+try {
+  db.exec("ALTER TABLE guests ADD COLUMN custom_time TEXT DEFAULT NULL");
+} catch (e) {
+  // column already exists
+}
+
 // Safe column migrations for invitation sharing tracking
 try {
   db.exec("ALTER TABLE guests ADD COLUMN is_shared INTEGER NOT NULL DEFAULT 0");

@@ -86,6 +86,61 @@ test('guestService - toggleShared and bulkSetShared track sharing status and tim
   const fetchedBulk = guestService.getGuestById(created.id);
   assert.equal(fetchedBulk.is_shared, 1);
 
+  // Bulk set custom time
+  const bulkUpdated = guestService.bulkSetCustomTime([created.id], '13.00 – 15.00 WIB');
+  assert.equal(bulkUpdated, 1);
+  assert.equal(guestService.getGuestById(created.id).custom_time, '13.00 – 15.00 WIB');
+
+  const bulkCleared = guestService.bulkSetCustomTime([created.id], '');
+  assert.equal(bulkCleared, 1);
+  assert.equal(guestService.getGuestById(created.id).custom_time, null);
+
+  // Cleanup
+  guestService.deleteGuest(created.id);
+});
+
+test('guestService - custom_time persists on create/update/clear and appears in WA message', () => {
+  const testName = 'Custom Time Guest ' + Date.now();
+  const created = guestService.createGuest({
+    name: testName,
+    event_type: 'reception',
+    custom_time: '10.00 – 11.30 WIB'
+  });
+
+  const fetched = guestService.getGuestById(created.id);
+  assert.equal(fetched.custom_time, '10.00 – 11.30 WIB');
+  const waMsg = guestService.formatWhatsAppMessage(fetched, 'https://farabisyifa.site');
+  assert.ok(waMsg.includes('(10.00 – 11.30 WIB)'));
+
+  // Update to a different slot
+  guestService.updateGuest(created.id, {
+    name: testName,
+    event_type: 'reception',
+    custom_time: '11.30 – 13.00 WIB'
+  });
+  const updated = guestService.getGuestById(created.id);
+  assert.equal(updated.custom_time, '11.30 – 13.00 WIB');
+
+  // Clear back to default (null)
+  guestService.updateGuest(created.id, {
+    name: testName,
+    event_type: 'reception',
+    custom_time: '   '
+  });
+  const cleared = guestService.getGuestById(created.id);
+  assert.equal(cleared.custom_time, null);
+  const defaultWaMsg = guestService.formatWhatsAppMessage(cleared, 'https://farabisyifa.site');
+  assert.ok(!defaultWaMsg.includes('11.30 – 13.00 WIB'));
+
+  // Bulk set custom time
+  const bulkUpdated = guestService.bulkSetCustomTime([created.id], '13.00 – 15.00 WIB');
+  assert.equal(bulkUpdated, 1);
+  assert.equal(guestService.getGuestById(created.id).custom_time, '13.00 – 15.00 WIB');
+
+  const bulkCleared = guestService.bulkSetCustomTime([created.id], '');
+  assert.equal(bulkCleared, 1);
+  assert.equal(guestService.getGuestById(created.id).custom_time, null);
+
   // Cleanup
   guestService.deleteGuest(created.id);
 });

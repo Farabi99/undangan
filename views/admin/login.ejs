@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="<%= adminLang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login Admin — Undangan Pernikahan</title>
+  <title><%= at('login.title') %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= Date.now() %>">
   <link rel="icon" type="image/svg+xml" href="/img/logo-fs-badge.svg?v=<%= Date.now() %>">
   <link rel="stylesheet" href="/css/admin.css">
@@ -24,35 +24,57 @@
       max-width: 380px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
+    .login-lang-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
+    }
+    .login-lang-row .admin-lang-switch {
+      background: #F4F6F8;
+      border-color: var(--admin-border);
+    }
+    .login-lang-row .admin-lang-switch a {
+      color: var(--admin-text-sub) !important;
+    }
+    .login-lang-row .admin-lang-switch a.active {
+      background: var(--admin-primary);
+      color: #fff !important;
+    }
   </style>
 </head>
 <body class="admin-body">
   <div class="login-wrapper">
     <div class="login-box">
-      <h2 style="font-size: 1.35rem; margin-bottom: 0.5rem; text-align: center;">Admin Undangan</h2>
+      <div class="login-lang-row">
+        <div class="admin-lang-switch" role="group" aria-label="Language">
+          <a href="/admin/lang/id" class="<%= adminLang === 'id' ? 'active' : '' %>" hreflang="id">ID</a>
+          <a href="/admin/lang/en" class="<%= adminLang === 'en' ? 'active' : '' %>" hreflang="en">EN</a>
+        </div>
+      </div>
+      <h2 style="font-size: 1.35rem; margin-bottom: 0.5rem; text-align: center;"><%= at('login.heading') %></h2>
       <p style="font-size: 0.85rem; color: var(--admin-text-sub); text-align: center; margin-bottom: 1.75rem;">
-        Masukkan kata sandi admin untuk mengelola daftar tamu &amp; RSVP.
+        <%= at('login.subtitle') %>
       </p>
 
       <% if (error) { %>
         <div style="background: #FFE7D9; color: #B72136; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1.25rem;">
-          <%= error %>
+          <%= at('login.error') %>
         </div>
       <% } %>
 
       <% if (!hasPassword) { %>
         <div style="background: #FFF1D6; color: #B78103; padding: 0.75rem; border-radius: 6px; font-size: 0.82rem; margin-bottom: 1.25rem;">
-          <strong>Perhatian:</strong> <code>ADMIN_PASSWORD</code> belum diatur di file environment. Anda dapat langsung masuk atau mengatur password di server.
+          <%= at('login.noPasswordWarn') %>
         </div>
       <% } %>
 
       <form action="/admin/login" method="POST">
         <div style="margin-bottom: 1.25rem;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem;">Kata Sandi</label>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem;"><%= at('login.passwordLabel') %></label>
           <input type="password" name="password" class="input-adm" style="width: 100%; box-sizing: border-box;" placeholder="••••••••" autofocus>
         </div>
         <button type="submit" class="btn-adm btn-adm-primary" style="width: 100%; justify-content: center; padding: 0.65rem;">
-          Masuk ke Dashboard
+          <%= at('login.submit') %>
         </button>
       </form>
     </div>

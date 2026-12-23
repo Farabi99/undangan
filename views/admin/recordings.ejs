@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="<%= adminLang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rekaman Suara Tamu — Admin Undangan</title>
+  <title><%= at('rec.pageTitle') %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= Date.now() %>">
   <link rel="icon" type="image/svg+xml" href="/img/logo-fs-badge.svg?v=<%= Date.now() %>">
   <link rel="stylesheet" href="/css/admin.css">
@@ -58,25 +58,7 @@
 </head>
 <body class="admin-body">
 
-  <nav class="admin-nav">
-    <div class="admin-nav-brand">💍 Admin Undangan (<%- couple.short %>)</div>
-    <div class="admin-nav-links">
-      <a href="/admin/guests">Daftar Tamu</a>
-      <a href="/admin/import">Import Spreadsheet</a>
-      <a href="/admin/rsvps">Rekap RSVP</a>
-      <a href="/admin/wishes">Moderasi Ucapan</a>
-      <a href="/admin/recordings" class="active">🎙️ Rekaman Suara</a>
-      <div class="export-dropdown-wrap">
-        <button type="button" class="btn-adm btn-adm-outline" onclick="toggleExportMenu(event)">📥 Ekspor Data ▾</button>
-        <div id="exportMenu" class="export-menu-dropdown">
-          <a href="/admin/export?format=xlsx" class="export-menu-item">📊 Format Excel (.xlsx)</a>
-          <a href="/admin/export?format=csv" class="export-menu-item">📄 Format CSV (.csv)</a>
-        </div>
-      </div>
-      <a href="/" target="_blank">Lihat Web ↗</a>
-      <a href="/admin/logout" style="color: #FFA39E;">Keluar</a>
-    </div>
-  </nav>
+  <%- include('_nav', { activePage: 'recordings', brandSuffix: couple.short }) %>
 
   <div class="admin-container">
 
@@ -93,24 +75,24 @@
     <!-- KPI Summary Grid -->
     <div class="admin-stats-grid">
       <div class="admin-stat-card">
-        <div class="admin-stat-label">Total Rekaman Suara</div>
-        <div class="admin-stat-val" style="color: var(--admin-primary);"><%= stats.totalCount %></div>
-        <div class="admin-stat-sub">Pesan suara dari tamu</div>
+        <div class="admin-stat-label"><%= at('rec.statTotal') %></div>
+        <div class="admin-stat-value" style="color: var(--admin-primary);"><%= stats.totalCount %></div>
+        <div class="stat-hint"><%= at('rec.statTotalSub') %></div>
       </div>
       <div class="admin-stat-card">
-        <div class="admin-stat-label">Total Durasi</div>
-        <div class="admin-stat-val" style="color: #D46B08;"><%= stats.totalDurationFormatted %></div>
-        <div class="admin-stat-sub">Akumulasi suara tamu</div>
+        <div class="admin-stat-label"><%= at('rec.statDuration') %></div>
+        <div class="admin-stat-value" style="color: #D46B08;"><%= stats.totalDurationFormatted %></div>
+        <div class="stat-hint"><%= at('rec.statDurationSub') %></div>
       </div>
       <div class="admin-stat-card">
-        <div class="admin-stat-label">Total Ukuran File</div>
-        <div class="admin-stat-val" style="color: #1D39C4;"><%= stats.totalSizeFormatted %></div>
-        <div class="admin-stat-sub">Format WebM / MP4 Audio</div>
+        <div class="admin-stat-label"><%= at('rec.statSize') %></div>
+        <div class="admin-stat-value" style="color: #1D39C4;"><%= stats.totalSizeFormatted %></div>
+        <div class="stat-hint"><%= at('rec.statSizeSub') %></div>
       </div>
       <div class="admin-stat-card">
-        <div class="admin-stat-label">Pengirim Rekaman</div>
-        <div class="admin-stat-val" style="color: var(--admin-success);"><%= stats.attendingCount %> <span style="font-size: 0.95rem; font-weight: normal; color: var(--admin-text-sub);">Hadir</span></div>
-        <div class="admin-stat-sub"><%= stats.declinedCount %> berhalangan hadir</div>
+        <div class="admin-stat-label"><%= at('rec.statSenders') %></div>
+        <div class="admin-stat-value" style="color: var(--admin-success);"><%= stats.attendingCount %> <span style="font-size: 0.95rem; font-weight: normal; color: var(--admin-text-sub);"><%= at('badge.attending') %></span></div>
+        <div class="stat-hint"><%= stats.declinedCount %> <%= at('rec.declinedSub') %></div>
       </div>
     </div>
 
@@ -119,17 +101,17 @@
       <div class="admin-header-row" style="flex-wrap: wrap; gap: 1rem;">
         <div>
           <h2 style="font-size: 1.2rem; margin: 0 0 0.25rem 0;">
-            🎙️ Rekaman Pesan Suara Tamu (<%= recordings.length %>)
+            <%= at('rec.heading') %> (<%= recordings.length %>)
           </h2>
           <p style="font-size: 0.85rem; color: var(--admin-text-sub); margin: 0;">
-            Dengarkan ucapan langsung dari para tamu dan unduh file audio secara perorangan maupun massal (.ZIP).
+            <%= at('rec.sub') %>
           </p>
         </div>
 
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
           <% if (recordings.length > 0) { %>
             <a href="/admin/recordings/download-all" class="btn-adm btn-adm-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
-              📦 Unduh Semua Rekaman (.ZIP)
+              <%= at('rec.downloadAll') %>
             </a>
           <% } %>
         </div>
@@ -140,14 +122,14 @@
         <input type="hidden" name="ids" id="bulkRecIds" value="">
         <div id="bulkRecToolbar" class="bulk-bar">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <span>Terpilih: <strong id="bulkSelectedCount" style="color: #95DE64;">0</strong> rekaman suara</span>
+            <span><%= at('rec.selected') %> <strong id="bulkSelectedCount" style="color: #95DE64;">0</strong> <%= at('rec.recs') %></span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.6rem;">
             <button type="button" class="btn-adm btn-adm-outline" style="color: #fff; border-color: rgba(255,255,255,0.4);" onclick="clearBulkSelection()">
-              Batal Pilih
+              <%= at('rec.clearSelection') %>
             </button>
             <button type="submit" class="btn-adm btn-adm-primary" style="background: var(--admin-success); border-color: var(--admin-success);">
-              📥 Unduh Terpilih (.ZIP)
+              <%= at('rec.downloadSelected') %>
             </button>
           </div>
         </div>
@@ -156,13 +138,13 @@
       <!-- Filter / Search Row -->
       <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center;">
         <div style="flex: 1; min-width: 220px;">
-          <input type="text" id="searchRecInput" class="input-adm" placeholder="🔍 Cari nama tamu atau kategori grup..." oninput="filterRecordings()" style="width: 100%; box-sizing: border-box;">
+          <input type="text" id="searchRecInput" class="input-adm" placeholder="<%= at('rec.searchPlaceholder') %>" oninput="filterRecordings()" style="width: 100%; box-sizing: border-box;">
         </div>
         <div style="min-width: 160px;">
           <select id="filterAttendance" class="input-adm" onchange="filterRecordings()" style="width: 100%;">
-            <option value="all">Semua Status Kehadiran</option>
-            <option value="1">Hanya Hadir</option>
-            <option value="0">Hanya Tidak Hadir</option>
+            <option value="all"><%= at('rec.allAttendance') %></option>
+            <option value="1"><%= at('rec.onlyYes') %></option>
+            <option value="0"><%= at('rec.onlyNo') %></option>
           </select>
         </div>
       </div>

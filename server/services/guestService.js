@@ -82,11 +82,11 @@ const guestService = {
       .prepare(`
         SELECT
           COUNT(g.id) AS totalGuests,
-          SUM(CASE WHEN g.is_shared = 1 THEN 1 ELSE 0 END) AS totalShared,
-          SUM(CASE WHEN g.is_shared = 0 THEN 1 ELSE 0 END) AS totalUnshared,
-          SUM(CASE WHEN g.open_count > 0 THEN 1 ELSE 0 END) AS totalOpened,
-          SUM(CASE WHEN r.attending = 1 THEN 1 ELSE 0 END) AS totalAttending,
-          SUM(CASE WHEN r.attending = 0 THEN 1 ELSE 0 END) AS totalAbsent,
+          COALESCE(SUM(CASE WHEN g.is_shared = 1 THEN 1 ELSE 0 END), 0) AS totalShared,
+          COALESCE(SUM(CASE WHEN g.is_shared = 0 THEN 1 ELSE 0 END), 0) AS totalUnshared,
+          COALESCE(SUM(CASE WHEN g.open_count > 0 THEN 1 ELSE 0 END), 0) AS totalOpened,
+          COALESCE(SUM(CASE WHEN r.attending = 1 THEN 1 ELSE 0 END), 0) AS totalAttending,
+          COALESCE(SUM(CASE WHEN r.attending = 0 THEN 1 ELSE 0 END), 0) AS totalAbsent,
           COALESCE(SUM(r.pax), 0) AS totalPax
         FROM guests g
         LEFT JOIN rsvps r ON g.id = r.guest_id
@@ -128,6 +128,7 @@ const guestService = {
     const phone = normalizePhone(rawData.phone);
     const grp = cleanText(rawData.grp, 60);
     const event_type = rawData.event_type === 'reception' ? 'reception' : rawData.event_type === 'akad' ? 'akad' : 'both';
+    const custom_time = cleanText(rawData.custom_time, 80) || null;
 
     let show_story = null;
     if (rawData.show_story === '0' || rawData.show_story === 0) {
@@ -152,9 +153,9 @@ const guestService = {
     }
 
     const result = db.prepare(`
-      INSERT INTO guests (slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story);
+      INSERT INTO guests (slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story, custom_time)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story, custom_time);
 
     return { id: result.lastInsertRowid, slug };
   },
@@ -183,6 +184,7 @@ const guestService = {
     const phone = normalizePhone(rawData.phone);
     const grp = cleanText(rawData.grp, 60);
     const event_type = rawData.event_type === 'reception' ? 'reception' : rawData.event_type === 'akad' ? 'akad' : 'both';
+    const custom_time = cleanText(rawData.custom_time, 80) || null;
 
     let show_story = null;
     if (rawData.show_story === '0' || rawData.show_story === 0) {
@@ -208,9 +210,9 @@ const guestService = {
 
     db.prepare(`
       UPDATE guests
-      SET slug = ?, title = ?, name = ?, with_partner = ?, partner_name = ?, max_pax = ?, phone = ?, grp = ?, event_type = ?, show_story = ?, updated_at = datetime('now')
+      SET slug = ?, title = ?, name = ?, with_partner = ?, partner_name = ?, max_pax = ?, phone = ?, grp = ?, event_type = ?, show_story = ?, custom_time = ?, updated_at = datetime('now')
       WHERE id = ?
-    `).run(targetSlug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story, numId);
+    `).run(targetSlug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story, custom_time, numId);
 
     return { id: numId, slug: targetSlug };
   },
@@ -304,6 +306,33 @@ const guestService = {
   },
 
   /**
+   * Bulk set (or clear) custom event time for multiple guests within a transaction.
+   */
+  bulkSetCustomTime(ids, rawTime = '') {
+    let cleanIds = [];
+    if (typeof ids === 'string') {
+      cleanIds = ids.split(',').map((s) => toInt(s.trim(), 0)).filter((n) => n > 0);
+    } else if (Array.isArray(ids)) {
+      cleanIds = ids.map((s) => toInt(s, 0)).filter((n) => n > 0);
+    }
+    if (cleanIds.length === 0) return 0;
+
+    const customTime = cleanText(rawTime, 80) || null;
+    tx(() => {
+      const stmt = db.prepare(`
+        UPDATE guests
+        SET custom_time = ?, updated_at = datetime('now')
+        WHERE id = ?
+      `);
+      for (const id of cleanIds) {
+        stmt.run(customTime, id);
+      }
+    });
+
+    return cleanIds.length;
+  },
+
+  /**
    * Record that a guest opened their invitation.
    */
   recordGuestOpen(guestId) {
@@ -335,7 +364,8 @@ const guestService = {
       : '';
     const recipientName = `${guest.title ? guest.title + ' ' : ''}${guest.name}${partnerSuffix}`;
     const eventName = isReception ? 'Syukuran Pernikahan' : guest.event_type === 'akad' ? 'Akad Nikah' : 'Pernikahan';
-    return `Assalamu’alaikum Wr. Wb. Kepada Yth. ${recipientName}, tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara ${eventName} Farabi & Syifa: ${url}`;
+    const timeNote = guest.custom_time ? ` (${guest.custom_time})` : '';
+    return `Assalamu’alaikum Wr. Wb. Kepada Yth. ${recipientName}, tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara ${eventName}${timeNote} Farabi & Syifa: ${url}`;
   }
 };
 

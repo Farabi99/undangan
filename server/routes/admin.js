@@ -6,6 +6,7 @@ const multer = require('multer');
 const QRCode = require('qrcode');
 
 const content = require('../lib/content');
+const { getAdminLang, createTranslator } = require('../lib/adminI18n');
 const { cleanText, toInt } = require('../lib/validate');
 const { parseGuestFile } = require('../lib/importer');
 const { uniqueSlug } = require('../lib/slug');
@@ -28,6 +29,31 @@ const settingsService = require('../services/settingsService');
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 4 * 1024 * 1024 } // 4MB max
+});
+
+// Admin language preference middleware (ID / EN via cookie or ?lang=)
+router.use((req, res, next) => {
+  const lang = getAdminLang(req);
+  if (req.query && (req.query.lang === 'en' || req.query.lang === 'id')) {
+    res.setHeader('Set-Cookie', `admin_lang=${lang}; Path=/admin; Max-Age=31536000; SameSite=Lax`);
+  }
+  res.locals.adminLang = lang;
+  res.locals.at = createTranslator(lang);
+  next();
+});
+
+// Switch admin language and redirect back
+router.get('/lang/:lang', (req, res) => {
+  const lang = req.params.lang === 'en' ? 'en' : 'id';
+  res.setHeader('Set-Cookie', `admin_lang=${lang}; Path=/admin; Max-Age=31536000; SameSite=Lax`);
+  const ref = req.get('referer') || '/admin/guests';
+  try {
+    const u = new URL(ref, `${req.protocol}://${req.get('host')}`);
+    if (u.host === req.get('host') && u.pathname.startsWith('/admin')) {
+      return res.redirect(u.pathname + u.search);
+    }
+  } catch (_) {}
+  res.redirect('/admin/guests');
 });
 
 // Middleware to protect admin routes
@@ -165,6 +191,14 @@ router.post('/guests/bulk-share', sameOrigin, (req, res) => {
   res.redirect(`/admin/guests?success=${msg}&count=${count}`);
 });
 
+// Bulk Set Custom Event Time POST
+router.post('/guests/bulk-time', sameOrigin, (req, res) => {
+  const rawTime = req.body.action === 'clear' ? '' : (req.body.custom_time || '');
+  const count = guestService.bulkSetCustomTime(req.body.ids, rawTime);
+  const msg = req.body.action === 'clear' ? 'bulk_time_cleared' : 'bulk_time_updated';
+  res.redirect(`/admin/guests?success=${msg}&count=${count}`);
+});
+
 // Manual RSVP Entry / Override POST
 router.post('/guests/:id/rsvp', sameOrigin, (req, res) => {
   try {
@@ -266,8 +300,8 @@ router.post('/import/confirm', sameOrigin, (req, res) => {
   const takenSlugs = new Set();
   tx(() => {
     const stmt = db.prepare(`
-      INSERT INTO guests (slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO guests (slug, title, name, with_partner, partner_name, max_pax, phone, grp, event_type, show_story, custom_time)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     rowsToInsert.forEach((r) => {
       const slug = uniqueSlug(r.name, takenSlugs);
@@ -281,7 +315,8 @@ router.post('/import/confirm', sameOrigin, (req, res) => {
         r.phone,
         r.grp,
         r.event_type || 'both',
-        r.show_story !== undefined ? r.show_story : null
+        r.show_story !== undefined ? r.show_story : null,
+        r.custom_time || null
       );
     });
   });

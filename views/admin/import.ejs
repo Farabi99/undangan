@@ -1,43 +1,32 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="<%= adminLang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Import Spreadsheet — Admin Undangan</title>
+  <title><%= at('imp.pageTitle') %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= Date.now() %>">
   <link rel="icon" type="image/svg+xml" href="/img/logo-fs-badge.svg?v=<%= Date.now() %>">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
 
-  <nav class="admin-nav">
-    <div class="admin-nav-brand">💍 Admin Undangan</div>
-    <div class="admin-nav-links">
-      <a href="/admin/guests">Daftar Tamu</a>
-      <a href="/admin/import" class="active">Import Spreadsheet</a>
-      <a href="/admin/rsvps">Rekap RSVP</a>
-      <a href="/admin/wishes">Moderasi Ucapan</a>
-      <a href="/admin/recordings">🎙️ Rekaman Suara</a>
-      <a href="/" target="_blank">Lihat Web ↗</a>
-      <a href="/admin/logout" style="color: #FFA39E;">Keluar</a>
-    </div>
-  </nav>
+  <%- include('_nav', { activePage: 'import', showExport: false }) %>
 
   <div class="admin-container">
     <div class="admin-card">
-      <h2 style="font-size: 1.25rem; margin-top: 0;">Upload File Daftar Tamu</h2>
+      <h2 style="font-size: 1.25rem; margin-top: 0;"><%= at('imp.heading') %></h2>
       <p style="font-size: 0.9rem; color: var(--admin-text-sub); margin-bottom: 1.5rem;">
-        Unggah file Excel (<code>.xlsx</code>) atau <code>.csv</code> berisi daftar tamu undangan Anda. Sistem akan memvalidasi data dan membuatkan URL unik secara otomatis.
+        <%= at('imp.sub') %>
       </p>
 
       <div style="background: #F9FAFB; border: 1px dashed var(--admin-border); border-radius: 6px; padding: 1.25rem; margin-bottom: 1.5rem;">
-        <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">📥 Belum punya format tabel?</h4>
+        <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;"><%= at('imp.templateTitle') %></h4>
         <p style="font-size: 0.82rem; color: var(--admin-text-sub); margin-bottom: 0.75rem;">
-          Unduh template resmi berikut, isi data tamu, lalu unggah kembali di form bawah ini:
+          <%= at('imp.templateDesc') %>
         </p>
         <div style="display: flex; gap: 0.75rem;">
-          <a href="/admin/import/template?format=xlsx" class="btn-adm btn-adm-outline">Unduh Template Excel (.xlsx)</a>
-          <a href="/admin/import/template?format=csv" class="btn-adm btn-adm-outline">Unduh Template CSV</a>
+          <a href="/admin/import/template?format=xlsx" class="btn-adm btn-adm-outline"><%= at('imp.dlXlsx') %></a>
+          <a href="/admin/import/template?format=csv" class="btn-adm btn-adm-outline"><%= at('imp.dlCsv') %></a>
         </div>
       </div>
 
@@ -51,11 +40,11 @@
         <!-- Upload Form -->
         <form action="/admin/import/preview" method="POST" enctype="multipart/form-data">
           <div style="margin-bottom: 1.25rem;">
-            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem;">Pilih File Spreadsheet</label>
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem;"><%= at('imp.chooseFile') %></label>
             <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="input-adm" style="width: 100%; max-width: 400px;">
           </div>
           <button type="submit" class="btn-adm btn-adm-primary" style="padding: 0.65rem 1.25rem;">
-            🔍 Proses &amp; Lihat Preview
+            <%= at('imp.previewBtn') %>
           </button>
         </form>
       <% } else { %>
