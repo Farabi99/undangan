@@ -1,60 +1,44 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="<%= adminLang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Daftar Tamu — Admin Undangan</title>
+  <title><%= at('guests.pageTitle') %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= Date.now() %>">
   <link rel="icon" type="image/svg+xml" href="/img/logo-fs-badge.svg?v=<%= Date.now() %>">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
 
-  <nav class="admin-nav">
-    <div class="admin-nav-brand">💍 Admin Undangan (<%= couple.short %>)</div>
-    <div class="admin-nav-links">
-      <a href="/admin/guests" class="active">Daftar Tamu</a>
-      <a href="/admin/import">Import Spreadsheet</a>
-      <a href="/admin/rsvps">Rekap RSVP</a>
-      <a href="/admin/wishes">Moderasi Ucapan</a>
-      <a href="/admin/recordings">🎙️ Rekaman Suara</a>
-      <div class="export-dropdown-wrap">
-        <button type="button" class="btn-adm btn-adm-outline" onclick="toggleExportMenu(event)">📥 Ekspor Data ▾</button>
-        <div id="exportMenu" class="export-menu-dropdown">
-          <a href="/admin/export?format=xlsx" class="export-menu-item">📊 Format Excel (.xlsx)</a>
-          <a href="/admin/export?format=csv" class="export-menu-item">📄 Format CSV (.csv)</a>
-        </div>
-      </div>
-      <a href="/" target="_blank">Lihat Web ↗</a>
-      <a href="/admin/logout" style="color: #FFA39E;">Keluar</a>
-    </div>
-  </nav>
+  <%- include('_nav', { activePage: 'guests', brandSuffix: couple.short }) %>
 
   <div class="admin-container">
 
     <!-- Flash message alerts -->
     <% if (success) { %>
       <div class="admin-alert admin-alert-success">
-        <% if (success === 'added') { %>✓ Berhasil menambahkan tamu baru!
-        <% } else if (success === 'updated') { %>✓ Data tamu berhasil diperbarui!
-        <% } else if (success === 'deleted') { %>✓ Tamu berhasil dihapus.
-        <% } else if (success === 'bulk_deleted') { %>✓ Berhasil menghapus tamu yang dipilih.
-        <% } else if (success === 'bulk_shared') { %>✓ Berhasil menandai tamu terpilih sebagai sudah dikirim!
-        <% } else if (success === 'bulk_unshared') { %>✓ Berhasil menandai tamu terpilih sebagai belum dikirim.
-        <% } else if (success === 'shared_updated') { %>✓ Status pengiriman berhasil diperbarui.
-        <% } else if (success === 'rsvp_saved') { %>✓ Status RSVP berhasil disimpan!
-        <% } else { %>✓ Tindakan berhasil diselesaikan.
+        <% if (success === 'added') { %><%= at('guests.alert.added') %>
+        <% } else if (success === 'updated') { %><%= at('guests.alert.updated') %>
+        <% } else if (success === 'deleted') { %><%= at('guests.alert.deleted') %>
+        <% } else if (success === 'bulk_deleted') { %><%= at('guests.alert.bulkDeleted') %>
+        <% } else if (success === 'bulk_shared') { %><%= at('guests.alert.bulkShared') %>
+        <% } else if (success === 'bulk_unshared') { %><%= at('guests.alert.bulkUnshared') %>
+        <% } else if (success === 'bulk_time_updated') { %><%= at('guests.alert.bulkTimeUpdated') %>
+        <% } else if (success === 'bulk_time_cleared') { %><%= at('guests.alert.bulkTimeCleared') %>
+        <% } else if (success === 'shared_updated') { %><%= at('guests.alert.sharedUpdated') %>
+        <% } else if (success === 'rsvp_saved') { %><%= at('guests.alert.rsvpSaved') %>
+        <% } else { %><%= at('guests.alert.generic') %>
         <% } %>
       </div>
     <% } %>
 
     <% if (error) { %>
       <div class="admin-alert admin-alert-error">
-        <% if (error === 'nama_wajib') { %>⚠️ Nama tamu wajib diisi!
-        <% } else if (error === 'tamu_tidak_ada') { %>⚠️ Data tamu tidak ditemukan.
-        <% } else if (error === 'slug_terpakai') { %>⚠️ Tautan URL / slug tersebut sudah digunakan oleh tamu lain. Silakan gunakan slug lain.
-        <% } else if (error === 'slug_reserved') { %>⚠️ Tautan URL / slug tersebut tidak diizinkan karena merupakan kata kunci sistem (reserved).
-        <% } else { %>⚠️ Terjadi kesalahan. Silakan coba lagi.
+        <% if (error === 'nama_wajib') { %><%= at('guests.err.nameRequired') %>
+        <% } else if (error === 'tamu_tidak_ada') { %><%= at('guests.err.notFound') %>
+        <% } else if (error === 'slug_terpakai') { %><%= at('guests.err.slugTaken') %>
+        <% } else if (error === 'slug_reserved') { %><%= at('guests.err.slugReserved') %>
+        <% } else { %><%= at('guests.err.generic') %>
         <% } %>
       </div>
     <% } %>
@@ -64,207 +48,224 @@
       <div class="admin-feature-info">
         <div class="admin-feature-badge-row">
           <span style="font-size: 1.25rem;">📖</span>
-          <h3 class="admin-feature-title">Bagian "Kisah Kami" (Love Story Timeline)</h3>
+          <h3 class="admin-feature-title"><%= at('story.title') %></h3>
           <span id="storyStatusBadge" class="badge-code <%= showStory ? 'badge-code-active' : 'badge-code-inactive' %>">
-            Kode: <%= showStory ? '1 (Aktif di Web)' : '0 (Nonaktif di Web)' %>
+            <%= showStory ? at('story.activeCode') : at('story.inactiveCode') %>
           </span>
         </div>
         <p class="admin-feature-desc">
-          Atur status default bagian <em>"Kisah Kami"</em> untuk seluruh website undangan (Akad &amp; Syukuran). Anda juga bisa memaksa tampilan per-tamu melalui parameter URL: <code>?story=1</code> (muncul) atau <code>?story=0</code> (sembunyi).
+          <%= at('story.desc') %>
         </p>
       </div>
       <div class="admin-feature-action">
         <button type="button" id="btnToggleStory" class="btn-adm <%= showStory ? 'btn-adm-outline-danger' : 'btn-adm-primary' %>" onclick="toggleGlobalStory()">
-          <%= showStory ? '⏸️ Matikan Kisah Kami (Set ke 0)' : '▶️ Aktifkan Kisah Kami (Set ke 1)' %>
+          <%= showStory ? at('story.turnOff') : at('story.turnOn') %>
         </button>
       </div>
     </div>
 
     <!-- Interactive Metrics & Quick Filters -->
     <div class="admin-stats-grid">
-      <a href="/admin/guests" class="admin-stat-card <%= !status ? 'stat-active' : '' %>" title="Tampilkan semua tamu">
-        <div class="admin-stat-label">Total Tamu Diundang</div>
+      <a href="/admin/guests" class="admin-stat-card <%= !status ? 'stat-active' : '' %>" title="<%= at('stat.viewAll') %>">
+        <div class="admin-stat-label"><%= at('stat.totalGuests') %></div>
         <div class="admin-stat-value"><%= stats.totalGuests || 0 %></div>
-        <div class="stat-hint">Lihat Semua</div>
+        <div class="stat-hint"><%= at('stat.viewAll') %></div>
       </a>
-      <a href="/admin/guests?status=shared" class="admin-stat-card <%= status === 'shared' ? 'stat-active' : '' %>" title="Filter tamu yang sudah dibagikan undangannya">
-        <div class="admin-stat-label">Sudah Dibagikan</div>
+      <a href="/admin/guests?status=shared" class="admin-stat-card <%= status === 'shared' ? 'stat-active' : '' %>">
+        <div class="admin-stat-label"><%= at('stat.shared') %></div>
         <div class="admin-stat-value" style="color: #0284C7;"><%= stats.totalShared || 0 %></div>
-        <div class="stat-hint"><%= stats.totalGuests ? Math.round(((stats.totalShared || 0) / stats.totalGuests) * 100) : 0 %>% Terkirim</div>
+        <div class="stat-hint"><%= stats.totalGuests ? Math.round(((stats.totalShared || 0) / stats.totalGuests) * 100) : 0 %>% <%= at('stat.sentPct') %></div>
       </a>
-      <a href="/admin/guests?status=opened" class="admin-stat-card <%= status === 'opened' ? 'stat-active' : '' %>" title="Filter tamu yang sudah buka link">
-        <div class="admin-stat-label">Telah Buka Link</div>
+      <a href="/admin/guests?status=opened" class="admin-stat-card <%= status === 'opened' ? 'stat-active' : '' %>">
+        <div class="admin-stat-label"><%= at('stat.opened') %></div>
         <div class="admin-stat-value" style="color: #2E7D32;"><%= stats.totalOpened || 0 %></div>
-        <div class="stat-hint">Filter Sudah Buka</div>
+        <div class="stat-hint"><%= at('stat.filterOpened') %></div>
       </a>
-      <a href="/admin/guests?status=attending" class="admin-stat-card <%= status === 'attending' ? 'stat-active' : '' %>" title="Filter tamu konfirmasi hadir">
-        <div class="admin-stat-label">Konfirmasi Hadir</div>
+      <a href="/admin/guests?status=attending" class="admin-stat-card <%= status === 'attending' ? 'stat-active' : '' %>">
+        <div class="admin-stat-label"><%= at('stat.attending') %></div>
         <div class="admin-stat-value" style="color: var(--admin-success);"><%= stats.totalAttending || 0 %></div>
-        <div class="stat-hint">Filter Hadir</div>
+        <div class="stat-hint"><%= at('stat.filterAttending') %></div>
       </a>
-      <a href="/admin/guests?status=absent" class="admin-stat-card <%= status === 'absent' ? 'stat-active' : '' %>" title="Filter tamu tidak hadir">
-        <div class="admin-stat-label">Tidak Hadir</div>
+      <a href="/admin/guests?status=absent" class="admin-stat-card <%= status === 'absent' ? 'stat-active' : '' %>">
+        <div class="admin-stat-label"><%= at('stat.absent') %></div>
         <div class="admin-stat-value" style="color: var(--admin-error);"><%= stats.totalAbsent || 0 %></div>
-        <div class="stat-hint">Filter Berhalangan</div>
+        <div class="stat-hint"><%= at('stat.filterAbsent') %></div>
       </a>
       <div class="admin-stat-card">
-        <div class="admin-stat-label">Perkiraan Pax Hadir</div>
+        <div class="admin-stat-label"><%= at('stat.pax') %></div>
         <div class="admin-stat-value" style="color: #6F7425;"><%= stats.totalPax || 0 %></div>
-        <div class="stat-hint">Orang</div>
+        <div class="stat-hint"><%= at('stat.people') %></div>
       </div>
     </div>
 
-    <!-- Add Guest Form (Collapsible/Clean) -->
-    <div class="admin-card">
-      <div class="admin-header-row">
+    <!-- Add Guest Form (Collapsed by default so guest list stays above the fold) -->
+    <details class="admin-collapsible">
+      <summary>
+        <span><%= at('add.heading') %></span>
+        <span style="font-size: 0.78rem; font-weight: 500; color: var(--admin-text-sub); margin-left: auto;"><%= at('add.sub') %> <a href="/admin/import" onclick="event.stopPropagation()"><%= at('nav.import') %></a> <%= at('add.subEnd') %></span>
+      </summary>
+      <div class="admin-collapsible-body">
+        <form action="/admin/guests/add" method="POST" class="add-guest-form">
         <div>
-          <h2 style="font-size: 1.15rem; margin: 0 0 0.25rem 0;">+ Tambah Tamu Manual</h2>
-          <p style="font-size: 0.8rem; color: var(--admin-text-sub); margin: 0;">Buat 1 undangan langsung atau buka menu <a href="/admin/import">Import Spreadsheet</a> untuk impor ratusan nama sekaligus.</p>
-        </div>
-      </div>
-
-      <form action="/admin/guests/add" method="POST" class="add-guest-form">
-        <div>
-          <label class="form-micro-label">Sapaan / Gelar</label>
+          <label class="form-micro-label"><%= at('add.title') %></label>
           <input type="text" name="title" class="input-adm" placeholder="Bpk. / Ibu / Dr.">
         </div>
         <div style="grid-column: span 2;">
-          <label class="form-micro-label">Nama Tamu *</label>
+          <label class="form-micro-label"><%= at('add.name') %></label>
           <input type="text" name="name" class="input-adm" placeholder="Daeng Muhammad Alfarabi" required>
         </div>
         <div>
-          <label class="form-micro-label">+ Pasangan?</label>
+          <label class="form-micro-label"><%= at('add.partner') %></label>
           <select name="with_partner" class="input-adm">
-            <option value="0">Tidak</option>
-            <option value="1">Ya</option>
+            <option value="0"><%= at('opt.no') %></option>
+            <option value="1"><%= at('opt.yes') %></option>
           </select>
         </div>
         <div>
-          <label class="form-micro-label">Maks Pax</label>
+          <label class="form-micro-label"><%= at('add.maxPax') %></label>
           <input type="number" name="max_pax" value="2" min="1" max="10" class="input-adm">
         </div>
         <div>
-          <label class="form-micro-label">No. WhatsApp</label>
+          <label class="form-micro-label"><%= at('add.phone') %></label>
           <input type="text" name="phone" placeholder="+62812... / +48... / +1..." class="input-adm">
         </div>
         <div>
-          <label class="form-micro-label">Kategori / Grup</label>
-          <input type="text" name="grp" placeholder="Sahabat / Keluarga" class="input-adm">
+          <label class="form-micro-label"><%= at('add.group') %></label>
+          <input type="text" name="grp" placeholder="Friends / Family" class="input-adm">
         </div>
         <div>
-          <label class="form-micro-label">Desain Acara</label>
+          <label class="form-micro-label"><%= at('add.event') %></label>
           <select name="event_type" class="input-adm">
-            <option value="both">Keduanya (Akad + Syukuran)</option>
-            <option value="reception">🌙 Syukuran Saja (Navy &amp; Silver)</option>
-            <option value="akad">🌸 Akad Saja (Dusty Rose &amp; Cream)</option>
+            <option value="both"><%= at('opt.both') %></option>
+            <option value="reception"><%= at('opt.reception') %></option>
+            <option value="akad"><%= at('opt.akad') %></option>
           </select>
         </div>
         <div>
-          <label class="form-micro-label">Kisah Kami</label>
+          <label class="form-micro-label"><%= at('add.story') %></label>
           <select name="show_story" class="input-adm">
-            <option value="default">⚙️ Ikuti Global</option>
-            <option value="0">🚫 Sembunyikan (Kode 0)</option>
-            <option value="1">📖 Tampilkan (Kode 1)</option>
+            <option value="default"><%= at('opt.storyDefault') %></option>
+            <option value="0"><%= at('opt.storyHide') %></option>
+            <option value="1"><%= at('opt.storyShow') %></option>
           </select>
         </div>
         <div>
-          <label class="form-micro-label">Kustom Slug / URL</label>
-          <input type="text" name="slug" placeholder="otomatis jika kosong" class="input-adm" style="font-family: monospace;">
+          <label class="form-micro-label"><%= at('add.customTime') %></label>
+          <input type="text" name="custom_time" placeholder="<%= at('add.customTimePlaceholder') %>" class="input-adm" maxlength="80">
         </div>
         <div>
-          <button type="submit" class="btn-adm btn-adm-primary" style="height: 35px; width: 100%;">+ Tambah</button>
+          <label class="form-micro-label"><%= at('add.slug') %></label>
+          <input type="text" name="slug" placeholder="<%= at('add.slugPlaceholder') %>" class="input-adm" style="font-family: monospace;">
         </div>
-      </form>
-    </div>
+        <div>
+          <button type="submit" class="btn-adm btn-adm-primary" style="height: 35px; width: 100%;"><%= at('add.submit') %></button>
+        </div>
+        </form>
+      </div>
+    </details>
 
     <!-- Guest List Table with Filters & Bulk Actions -->
     <div class="admin-card">
       <div class="admin-header-row">
         <div>
-          <h2 style="font-size: 1.15rem; margin: 0;">Daftar Tamu Undangan (<%= guests.length %>)</h2>
+          <h2 style="font-size: 1.15rem; margin: 0;"><%= at('list.heading') %> (<%= guests.length %>)</h2>
           <% if (q || grp || status || event_type) { %>
             <p style="font-size: 0.8rem; color: var(--admin-primary); margin: 0.2rem 0 0;">
-              🔍 Menampilkan hasil filter aktif
+              <%= at('list.activeFilter') %>
             </p>
           <% } %>
         </div>
 
         <!-- Comprehensive Filter Form -->
         <form method="GET" action="/admin/guests" class="filter-bar">
-          <input type="text" name="q" value="<%= q || '' %>" placeholder="Cari nama, URL, HP..." class="input-adm" style="min-width: 160px;">
+          <div class="search-kbd-wrap">
+            <input type="text" id="guestSearchInput" name="q" value="<%= q || '' %>" placeholder="<%= at('filter.searchPlaceholder') %>" class="input-adm" style="min-width: 190px;">
+            <span class="kbd-hint" aria-hidden="true">/</span>
+          </div>
           
           <select name="grp" class="input-adm" onchange="this.form.submit()">
-            <option value="">Semua Kategori</option>
+            <option value=""><%= at('filter.allGroups') %></option>
             <% groups.forEach(function(g) { %>
               <option value="<%= g %>" <%= grp === g ? 'selected' : '' %>><%= g %></option>
             <% }); %>
           </select>
 
           <select name="status" class="input-adm" onchange="this.form.submit()">
-            <option value="">Semua Status Tamu</option>
-            <option value="shared" <%= status === 'shared' ? 'selected' : '' %>>📤 Sudah Dibagikan</option>
-            <option value="unshared" <%= status === 'unshared' ? 'selected' : '' %>>⚪ Belum Dibagikan</option>
-            <option value="opened" <%= status === 'opened' ? 'selected' : '' %>>👁️ Sudah Buka Link</option>
-            <option value="unopened" <%= status === 'unopened' ? 'selected' : '' %>>🔒 Belum Buka Link</option>
-            <option value="attending" <%= status === 'attending' ? 'selected' : '' %>>✓ Konfirmasi Hadir</option>
-            <option value="absent" <%= status === 'absent' ? 'selected' : '' %>>✗ Tidak Hadir</option>
-            <option value="unconfirmed" <%= status === 'unconfirmed' ? 'selected' : '' %>>⏳ Belum Konfirmasi</option>
+            <option value=""><%= at('filter.allStatuses') %></option>
+            <option value="shared" <%= status === 'shared' ? 'selected' : '' %>><%= at('filter.shared') %></option>
+            <option value="unshared" <%= status === 'unshared' ? 'selected' : '' %>><%= at('filter.unshared') %></option>
+            <option value="opened" <%= status === 'opened' ? 'selected' : '' %>><%= at('filter.opened') %></option>
+            <option value="unopened" <%= status === 'unopened' ? 'selected' : '' %>><%= at('filter.unopened') %></option>
+            <option value="attending" <%= status === 'attending' ? 'selected' : '' %>><%= at('filter.attending') %></option>
+            <option value="absent" <%= status === 'absent' ? 'selected' : '' %>><%= at('filter.absent') %></option>
+            <option value="unconfirmed" <%= status === 'unconfirmed' ? 'selected' : '' %>><%= at('filter.unconfirmed') %></option>
           </select>
 
           <select name="event_type" class="input-adm" onchange="this.form.submit()">
-            <option value="">Semua Desain Acara</option>
-            <option value="both" <%= event_type === 'both' ? 'selected' : '' %>>Keduanya (Akad + Syukuran)</option>
+            <option value=""><%= at('filter.allEvents') %></option>
+            <option value="both" <%= event_type === 'both' ? 'selected' : '' %>><%= at('opt.both') %></option>
             <option value="reception" <%= event_type === 'reception' ? 'selected' : '' %>>🌙 Syukuran (Navy)</option>
             <option value="akad" <%= event_type === 'akad' ? 'selected' : '' %>>🌸 Akad (Dusty Rose)</option>
           </select>
 
-          <button type="submit" class="btn-adm btn-adm-outline">Cari</button>
+          <button type="submit" class="btn-adm btn-adm-outline"><%= at('filter.searchBtn') %></button>
           <% if (q || grp || status || event_type) { %>
-            <a href="/admin/guests" class="btn-adm btn-adm-danger" style="text-decoration:none;">✕ Reset</a>
+            <a href="/admin/guests" class="btn-adm btn-adm-danger" style="text-decoration:none;"><%= at('filter.resetBtn') %></a>
           <% } %>
         </form>
       </div>
 
-      <!-- Floating Bulk Action Toolbar (Appears when >= 1 checkbox checked) -->
+      <!-- Floating Bulk Action Toolbar -->
       <div id="bulkToolbar" class="bulk-toolbar" style="display: none;">
         <div class="bulk-info">
-          <span id="bulkCount">0</span> tamu dipilih
+          <span id="bulkCount">0</span> <%= at('bulk.selected') %>
         </div>
         <div class="bulk-actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
           <form id="bulkShareForm" action="/admin/guests/bulk-share" method="POST" style="display: inline;">
             <input type="hidden" name="ids" id="bulkShareIds" value="">
             <input type="hidden" name="action" value="share">
-            <button type="submit" class="btn-adm btn-adm-wa" title="Tandai semua tamu terpilih sebagai sudah dikirim">📤 Tandai Terkirim</button>
+            <button type="submit" class="btn-adm btn-adm-wa"><%= at('bulk.markShared') %></button>
           </form>
           <form id="bulkUnshareForm" action="/admin/guests/bulk-share" method="POST" style="display: inline;">
             <input type="hidden" name="ids" id="bulkUnshareIds" value="">
             <input type="hidden" name="action" value="unshare">
-            <button type="submit" class="btn-adm btn-adm-outline" title="Tandai semua tamu terpilih sebagai belum dikirim">⚪ Tandai Belum</button>
+            <button type="submit" class="btn-adm btn-adm-outline"><%= at('bulk.markUnshared') %></button>
+          </form>
+          <form id="bulkTimeForm" action="/admin/guests/bulk-time" method="POST" class="bulk-time-form">
+            <input type="hidden" name="ids" id="bulkTimeIds" value="">
+            <input type="text" name="custom_time" list="timePresetList" class="input-adm bulk-time-input" placeholder="<%= at('bulk.timePlaceholder') %>" maxlength="80">
+            <datalist id="timePresetList">
+              <option value="10.00 – 11.30 WIB"></option>
+              <option value="11.30 – 13.00 WIB"></option>
+              <option value="12.30 – 15.00 WIB"></option>
+            </datalist>
+            <button type="submit" name="action" value="set" class="btn-adm btn-adm-primary"><%= at('bulk.applyTime') %></button>
+            <button type="submit" name="action" value="clear" class="btn-adm btn-adm-outline"><%= at('bulk.clearTime') %></button>
           </form>
           <form id="bulkDeleteForm" action="/admin/guests/bulk-delete" method="POST" onsubmit="return confirmBulkDelete()" style="display: inline;">
             <input type="hidden" name="ids" id="bulkDeleteIds" value="">
-            <button type="submit" class="btn-adm btn-adm-danger">🗑️ Hapus Tamu Terpilih</button>
+            <button type="submit" class="btn-adm btn-adm-danger"><%= at('bulk.delete') %></button>
           </form>
-          <button type="button" class="btn-adm btn-adm-outline" onclick="clearBulkSelection()">Batal</button>
+          <button type="button" class="btn-adm btn-adm-outline" onclick="clearBulkSelection()"><%= at('bulk.cancel') %></button>
         </div>
       </div>
 
-      <div class="admin-table-wrap">
+      <div class="admin-table-wrap" tabindex="0" role="region" aria-label="<%= at('list.heading') %>">
         <table class="admin-table" id="guestsTable">
           <thead>
             <tr>
               <th style="width: 38px; text-align: center;">
-                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" title="Pilih Semua">
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" title="Select All">
               </th>
-              <th>Nama Tamu</th>
-              <th>Acara</th>
-              <th>Kategori</th>
-              <th>Maks</th>
-              <th>Dibagikan</th>
-              <th>Dibuka</th>
-              <th>Status RSVP</th>
-              <th>Tautan Unik</th>
-              <th style="text-align: right; min-width: 170px;">Aksi</th>
+              <th><%= at('col.guest') %></th>
+              <th><%= at('col.event') %></th>
+              <th><%= at('col.group') %></th>
+              <th><%= at('col.max') %></th>
+              <th><%= at('col.shared') %></th>
+              <th><%= at('col.opened') %></th>
+              <th><%= at('col.rsvp') %></th>
+              <th><%= at('col.link') %></th>
+              <th style="text-align: right; min-width: 170px;"><%= at('col.actions') %></th>
             </tr>
           </thead>
           <tbody>
@@ -309,6 +310,7 @@
                  grp: g.grp || '',
                  event_type: g.event_type || 'both',
                  show_story: g.show_story,
+                 custom_time: g.custom_time || '',
                  is_shared: g.is_shared || 0,
                  shared_at: g.shared_at || null,
                  attending: g.attending,
@@ -326,10 +328,10 @@
                });
             %>
               <tr id="row-<%= g.id %>">
-                <td style="text-align: center;">
-                  <input type="checkbox" class="guest-checkbox" value="<%= g.id %>" onchange="updateBulkState()">
+                <td data-label="Pilih" style="text-align: center;">
+                  <input type="checkbox" class="guest-checkbox" value="<%= g.id %>" onchange="updateBulkState()" aria-label="Pilih <%= g.name %>">
                 </td>
-                <td>
+                <td class="cell-primary">
                   <strong><%= g.title ? g.title + ' ' : '' %><%= g.name %></strong>
                   <% if (g.with_partner) { %>
                     <span style="font-size: 0.75rem; color: var(--admin-text-sub); display: block;">
@@ -342,7 +344,7 @@
                     </span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Acara">
                   <% if (isReception) { %>
                     <span class="badge" style="background: #0B132B; color: #E2E8F0; border: 1px solid rgba(226,232,240,0.3);">🌙 Syukuran (Navy)</span>
                   <% } else if (g.event_type === 'akad') { %>
@@ -355,26 +357,29 @@
                   <% } else if (g.show_story === 1) { %>
                     <span class="badge" style="background:#F0FDF4; color:#16A34A; border:1px solid rgba(226,232,240,0.3); margin-top:3px; display:inline-block;" title="Kisah Kami diaktifkan khusus untuk tamu ini">📖 Ada Kisah</span>
                   <% } %>
+                  <% if (g.custom_time) { %>
+                    <span class="badge badge-time" title="Waktu acara khusus untuk tamu ini">⏰ <%= g.custom_time %></span>
+                  <% } %>
                 </td>
-                <td>
+                <td data-label="Kategori">
                   <%= g.grp || '-' %>
                 </td>
-                <td>
+                <td data-label="Maks">
                   <%= g.max_pax %> pax
                 </td>
-                <td>
+                <td data-label="Dibagikan">
                   <button type="button" id="share-btn-<%= g.id %>" class="badge-shared <%= g.is_shared === 1 ? 'badge-shared-yes' : 'badge-shared-no' %>" onclick="toggleSharedAjax(<%= g.id %>, this)" title="<%= g.is_shared === 1 ? ('Terkirim' + (g.shared_at ? ': ' + new Date(g.shared_at).toLocaleDateString('id-ID') : '') + ' (Klik untuk ubah)') : 'Belum dikirim (Klik untuk tandai terkirim)' %>">
                     <%= g.is_shared === 1 ? '✓ Terkirim' : '⚪ Belum' %>
                   </button>
                 </td>
-                <td>
+                <td data-label="Dibuka">
                   <% if (g.open_count > 0) { %>
                     <span class="badge badge-success" title="Dibuka <%= g.open_count %> kali">✓ <%= g.open_count %>x</span>
                   <% } else { %>
                     <span class="badge badge-muted">Belum</span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Status RSVP">
                   <% if (g.attending === 1) { %>
                     <span class="badge badge-success" title="Doa: <%= g.wish || '-' %>">Hadir (<%= g.pax %> pax)</span>
                   <% } else if (g.attending === 0) { %>
@@ -383,7 +388,7 @@
                     <span class="badge badge-muted">Belum Respon</span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Tautan Unik">
                   <a href="/<%= path %>" target="_blank" style="text-decoration: none;" title="Buka tautan standar (default)">
                     <code style="font-size: 0.78rem; background: #eee; padding: 2px 6px; border-radius: 4px; color: #333;">/<%= path %></code>
                   </a>
@@ -392,7 +397,7 @@
                     <a href="/<%= path1 %>" target="_blank" style="color: #2E7D32; text-decoration: none;" title="Buka dengan Kisah Kami (/1/)"><code style="font-size:0.7rem; padding: 1px 5px; background:#E8F5E9; border:1px solid #C8E6C9; border-radius:3px;">/1/ (Ada Kisah)</code></a>
                   </div>
                 </td>
-                <td style="text-align: right; white-space: nowrap;">
+                <td class="cell-actions" data-label="Aksi" style="text-align: right; white-space: nowrap;">
                   <!-- WhatsApp Modal Trigger -->
                   <button type="button" class="btn-adm btn-adm-wa" onclick='openWaModal(<%- guestJson %>)' title="Kirim Undangan WhatsApp">
                     💬 WA
@@ -431,239 +436,247 @@
     </div>
   </div>
 
-  <!-- MODAL: Edit Guest -->
-  <div id="editModal" class="admin-modal-backdrop" style="display: none;">
-    <div class="admin-modal-box">
-      <div class="admin-modal-header">
-        <h3 style="margin: 0; font-size: 1.15rem;">✏️ Edit Data Tamu</h3>
-        <button type="button" class="btn-close-modal" onclick="closeEditModal()">✕</button>
-      </div>
-      <form id="editGuestForm" method="POST" action="">
-        <div class="admin-modal-body">
-          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div>
-              <label class="form-micro-label">Sapaan / Gelar</label>
-              <input type="text" id="editTitle" name="title" class="input-adm" style="width: 100%;">
-            </div>
-            <div>
-              <label class="form-micro-label">Nama Tamu *</label>
-              <input type="text" id="editName" name="name" class="input-adm" required style="width: 100%;">
-            </div>
+  <!-- MODAL: Edit Guest (Native <dialog>) -->
+  <dialog id="editModal" class="admin-dialog" closedby="any" aria-labelledby="editDialogTitle">
+    <div class="admin-modal-header">
+      <h1 id="editDialogTitle" class="admin-modal-title"><%= at('modal.editTitle') %></h1>
+      <button type="button" class="btn-close-modal" aria-label="<%= at('modal.closeDialogAria') %>" onclick="closeEditModal()">✕</button>
+    </div>
+    <form id="editGuestForm" method="POST" action="">
+      <div class="admin-modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-micro-label" for="editTitle">Sapaan / Gelar</label>
+            <input type="text" id="editTitle" name="title" class="input-adm" style="width: 100%;">
           </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div>
-              <label class="form-micro-label">+ Pasangan?</label>
-              <select id="editWithPartner" name="with_partner" class="input-adm" style="width: 100%;">
-                <option value="0">Tidak</option>
-                <option value="1">Ya</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-micro-label">Nama Pasangan</label>
-              <input type="text" id="editPartnerName" name="partner_name" class="input-adm" placeholder="Opsional" style="width: 100%;">
-            </div>
+          <div>
+            <label class="form-micro-label" for="editName">Nama Tamu *</label>
+            <input type="text" id="editName" name="name" class="input-adm" required autofocus style="width: 100%;">
           </div>
+        </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div>
-              <label class="form-micro-label">Maksimal Pax</label>
-              <input type="number" id="editMaxPax" name="max_pax" min="1" max="10" class="input-adm" style="width: 100%;">
-            </div>
-            <div>
-              <label class="form-micro-label">No. WhatsApp</label>
-              <input type="text" id="editPhone" name="phone" class="input-adm" placeholder="+62812... / +48... / +1..." style="width: 100%;">
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div>
-              <label class="form-micro-label">Kategori / Grup</label>
-              <input type="text" id="editGrp" name="grp" class="input-adm" placeholder="Sahabat" style="width: 100%;">
-            </div>
-            <div>
-              <label class="form-micro-label">Desain Acara</label>
-              <select id="editEventType" name="event_type" class="input-adm" style="width: 100%;" onchange="updateEditSlugPrefix()">
-                <option value="both">Keduanya (Akad + Syukuran)</option>
-                <option value="reception">🌙 Syukuran (Navy &amp; Silver)</option>
-                <option value="akad">🌸 Akad (Dusty Rose &amp; Cream)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="margin-bottom: 0.75rem;">
-            <label class="form-micro-label">Bagian "Kisah Kami"</label>
-            <select id="editShowStory" name="show_story" class="input-adm" style="width: 100%;">
-              <option value="default">⚙️ Ikuti Pengaturan Global (Default)</option>
-              <option value="0">🚫 Sembunyikan Khusus Tamu Ini (Selalu Nonaktif)</option>
-              <option value="1">📖 Tampilkan Khusus Tamu Ini (Selalu Aktif)</option>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-micro-label" for="editWithPartner">+ Pasangan?</label>
+            <select id="editWithPartner" name="with_partner" class="input-adm" style="width: 100%;">
+              <option value="0">Tidak</option>
+              <option value="1">Ya</option>
             </select>
           </div>
-
-          <div style="margin-bottom: 0.75rem;">
-            <label class="form-micro-label">Tautan URL / Slug *</label>
-            <div style="display: flex; align-items: center; background: #f8fafc; border: 1px solid var(--admin-border); border-radius: 4px; padding: 0 0.5rem;">
-              <span id="editSlugPrefix" style="font-size: 0.85rem; color: var(--admin-text-sub); font-family: monospace; font-weight: 600; user-select: none;">/</span>
-              <input type="text" id="editSlug" name="slug" class="input-adm" required style="border: none; background: transparent; padding-left: 0.2rem; width: 100%; font-family: monospace;" placeholder="farhan">
-            </div>
-            <p style="font-size: 0.72rem; color: var(--admin-text-sub); margin: 0.25rem 0 0;">
-              Slug menentukan tautan undangan tamu (contoh: <code>domain.com/farhan</code>). Hanya huruf kecil, angka, dan tanda hubung (-).
-            </p>
-          </div>
-        </div>
-        <div class="admin-modal-footer">
-          <button type="button" class="btn-adm btn-adm-outline" onclick="closeEditModal()">Batal</button>
-          <button type="submit" class="btn-adm btn-adm-primary">Simpan Perubahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: WhatsApp Message Generator with 3 Templates -->
-  <div id="waModal" class="admin-modal-backdrop" style="display: none;">
-    <div class="admin-modal-box" style="max-width: 540px;">
-      <div class="admin-modal-header">
-        <h3 style="margin: 0; font-size: 1.15rem;">💬 Kirim Undangan WhatsApp</h3>
-        <button type="button" class="btn-close-modal" onclick="closeWaModal()">✕</button>
-      </div>
-      <div class="admin-modal-body">
-        <div style="background: #F8FAF9; padding: 0.75rem; border-radius: 6px; border: 1px solid #E1E8E5; margin-bottom: 1rem; font-size: 0.85rem;">
-          <div><strong>Penerima:</strong> <span id="waModalGuestName"></span></div>
-          <div style="color: var(--admin-text-sub); font-size: 0.78rem;"><strong>No. HP:</strong> <span id="waModalPhone">-</span> | <strong>Tautan:</strong> <span id="waModalUrl" style="word-break: break-all;"></span></div>
-          <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 0.78rem; color: var(--admin-text-sub);"><strong>Status Kirim:</strong></span>
-            <span id="waModalSharedBadge"></span>
-            <button type="button" id="waModalToggleSharedBtn" class="btn-adm btn-adm-outline" style="padding: 2px 8px; font-size: 0.72rem;" onclick="toggleCurrentGuestShared()">Ubah Status</button>
-          </div>
-          <div id="waModalStoryBadge" style="display: none;"></div>
-        </div>
-
-        <!-- Template Tabs -->
-        <label class="form-micro-label">Pilih Gaya Pesan:</label>
-        <div class="wa-template-tabs">
-          <button type="button" class="tab-btn active" onclick="switchWaTemplate('formal', this)">📜 Formal (Baku / Orang Tua / VIP)</button>
-          <button type="button" class="tab-btn" onclick="switchWaTemplate('casual', this)">☕ Santai (Sahabat / Teman)</button>
-          <button type="button" class="tab-btn" onclick="switchWaTemplate('english', this)">🌐 English</button>
-        </div>
-
-        <!-- Mode Acara & Tautan Undangan: Otomatis Sesuai Tamu / Akad Saja / Syukuran Saja / Keduanya -->
-        <div style="margin-top: 0.85rem; background: #F8FAF9; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid #E1E8E5;">
-          <label class="form-micro-label" style="margin-bottom: 0.4rem; display: block;">Pilihan Acara &amp; Tautan Undangan:</label>
-          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-            <button type="button" class="tab-btn active" id="btnEventModeAuto" onclick="setWaEventMode('auto', this)" title="Otomatis mengikuti pengaturan acara tamu di database">
-              🔘 Sesuai Tamu (<span id="waModalGuestEventBadge">Otomatis</span>)
-            </button>
-            <button type="button" class="tab-btn" id="btnEventModeAkad" onclick="setWaEventMode('akad', this)" title="Kirim tautan &amp; jadwal Akad Nikah saja">
-              💍 Akad Saja
-            </button>
-            <button type="button" class="tab-btn" id="btnEventModeRec" onclick="setWaEventMode('reception', this)" title="Kirim tautan &amp; jadwal Syukuran saja">
-              🥂 Syukuran Saja
-            </button>
-            <button type="button" class="tab-btn" id="btnEventModeBoth" onclick="setWaEventMode('both', this)" title="Kirim tautan &amp; jadwal Kedua Acara (Akad &amp; Syukuran)">
-              ✨ Kedua Acara (Akad &amp; Syukuran)
-            </button>
+          <div>
+            <label class="form-micro-label" for="editPartnerName">Nama Pasangan</label>
+            <input type="text" id="editPartnerName" name="partner_name" class="input-adm" placeholder="Opsional" style="width: 100%;">
           </div>
         </div>
 
-        <!-- Mode Tautan Kisah Kami: Jalur /0/ atau /1/ atau Standar -->
-        <div style="margin-top: 0.85rem; background: #F8FAF9; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid #E1E8E5;">
-          <label class="form-micro-label" style="margin-bottom: 0.4rem; display: block;">Format Tautan Bagian "Kisah Kami":</label>
-          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-            <button type="button" class="tab-btn active" id="btnStoryModeDefault" onclick="setWaStoryMode('default', this)" title="Mengikuti pengaturan default admin">
-              ⚙️ Default Admin
-            </button>
-            <button type="button" class="tab-btn" id="btnStoryMode0" onclick="setWaStoryMode('0', this)" title="Gunakan URL jalur /0/:slug (Tanpa Kisah Kami)">
-              🚫 Tanpa Kisah Kami (/0/)
-            </button>
-            <button type="button" class="tab-btn" id="btnStoryMode1" onclick="setWaStoryMode('1', this)" title="Gunakan URL jalur /1/:slug (Dengan Kisah Kami)">
-              📖 Dengan Kisah Kami (/1/)
-            </button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-micro-label" for="editMaxPax">Maksimal Pax</label>
+            <input type="number" id="editMaxPax" name="max_pax" min="1" max="10" class="input-adm" style="width: 100%;">
+          </div>
+          <div>
+            <label class="form-micro-label" for="editPhone">No. WhatsApp</label>
+            <input type="text" id="editPhone" name="phone" class="input-adm" placeholder="+62812... / +48... / +1..." style="width: 100%;">
           </div>
         </div>
 
-        <div style="margin-top: 0.85rem;">
-          <label class="form-micro-label" style="display: block; margin-bottom: 0.35rem;">Pratinjau &amp; Kustomisasi Pesan WhatsApp:</label>
-          <textarea id="waMessageText" class="input-adm" rows="10" style="width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; line-height: 1.5;"></textarea>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-micro-label" for="editGrp">Kategori / Grup</label>
+            <input type="text" id="editGrp" name="grp" class="input-adm" placeholder="Sahabat" style="width: 100%;">
+          </div>
+          <div>
+            <label class="form-micro-label" for="editEventType">Desain Acara</label>
+            <select id="editEventType" name="event_type" class="input-adm" style="width: 100%;" onchange="updateEditSlugPrefix()">
+              <option value="both">Keduanya (Akad + Syukuran)</option>
+              <option value="reception">🌙 Syukuran (Navy &amp; Silver)</option>
+              <option value="akad">🌸 Akad (Dusty Rose &amp; Cream)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <label class="form-micro-label" for="editCustomTime"><%= at('modal.customTime') %></label>
+          <input type="text" id="editCustomTime" name="custom_time" class="input-adm" maxlength="80" style="width: 100%;" placeholder="<%= at('modal.customTimePlaceholder') %>">
+          <div class="time-preset-chips">
+            <button type="button" class="time-chip" onclick="setEditTime('10.00 – 11.30 WIB')">10.00 – 11.30 WIB</button>
+            <button type="button" class="time-chip" onclick="setEditTime('11.30 – 13.00 WIB')">11.30 – 13.00 WIB</button>
+            <button type="button" class="time-chip" onclick="setEditTime('12.30 – 15.00 WIB')">12.30 – 15.00 WIB</button>
+            <button type="button" class="time-chip time-chip-reset" onclick="setEditTime('')"><%= at('modal.resetDefault') %></button>
+          </div>
+          <p id="editCustomTimeHint" style="font-size: 0.72rem; color: var(--admin-text-sub); margin: 0.3rem 0 0;">
+            <%= at('modal.customTimeHint') %>
+          </p>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <label class="form-micro-label" for="editShowStory">Bagian "Kisah Kami"</label>
+          <select id="editShowStory" name="show_story" class="input-adm" style="width: 100%;">
+            <option value="default">⚙️ Ikuti Pengaturan Global (Default)</option>
+            <option value="0">🚫 Sembunyikan Khusus Tamu Ini (Selalu Nonaktif)</option>
+            <option value="1">📖 Tampilkan Khusus Tamu Ini (Selalu Aktif)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <label class="form-micro-label" for="editSlug">Tautan URL / Slug *</label>
+          <div style="display: flex; align-items: center; background: #f8fafc; border: 1px solid var(--admin-border); border-radius: 4px; padding: 0 0.5rem;">
+            <span id="editSlugPrefix" style="font-size: 0.85rem; color: var(--admin-text-sub); font-family: monospace; font-weight: 600; user-select: none;">/</span>
+            <input type="text" id="editSlug" name="slug" class="input-adm" required style="border: none; background: transparent; padding-left: 0.2rem; width: 100%; font-family: monospace;" placeholder="farhan">
+          </div>
+          <p style="font-size: 0.72rem; color: var(--admin-text-sub); margin: 0.25rem 0 0;">
+            Slug menentukan tautan undangan tamu (contoh: <code>domain.com/farhan</code>). Hanya huruf kecil, angka, dan tanda hubung (-).
+          </p>
         </div>
       </div>
       <div class="admin-modal-footer">
-        <button type="button" class="btn-adm btn-adm-outline" onclick="copyWaText()">📋 Salin Pesan</button>
-        <a id="waDirectBtn" href="#" target="_blank" class="btn-adm btn-adm-wa" style="text-decoration:none;" onclick="onDirectWaClick()">
-          Buka WhatsApp ↗
-        </a>
+        <button type="button" class="btn-adm btn-adm-outline" onclick="closeEditModal()"><%= at('modal.cancel') %></button>
+        <button type="submit" class="btn-adm btn-adm-primary"><%= at('modal.saveChanges') %></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: WhatsApp Message Generator with 3 Templates (Native <dialog>) -->
+  <dialog id="waModal" class="admin-dialog admin-dialog-wide" closedby="any" aria-labelledby="waDialogTitle">
+    <div class="admin-modal-header">
+      <h1 id="waDialogTitle" class="admin-modal-title">💬 Kirim Undangan WhatsApp</h1>
+      <button type="button" class="btn-close-modal" aria-label="Tutup dialog" onclick="closeWaModal()">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div style="background: #F8FAF9; padding: 0.75rem; border-radius: 6px; border: 1px solid #E1E8E5; margin-bottom: 1rem; font-size: 0.85rem;">
+        <div><strong>Penerima:</strong> <span id="waModalGuestName"></span></div>
+        <div style="color: var(--admin-text-sub); font-size: 0.78rem;"><strong>No. HP:</strong> <span id="waModalPhone">-</span> | <strong>Tautan:</strong> <span id="waModalUrl" style="word-break: break-all;"></span></div>
+        <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 0.78rem; color: var(--admin-text-sub);"><strong>Status Kirim:</strong></span>
+          <span id="waModalSharedBadge"></span>
+          <button type="button" id="waModalToggleSharedBtn" class="btn-adm btn-adm-outline" style="padding: 2px 8px; font-size: 0.72rem;" onclick="toggleCurrentGuestShared()">Ubah Status</button>
+        </div>
+        <div id="waModalStoryBadge" style="display: none;"></div>
+        <div id="waModalTimeBadge" style="display: none;"></div>
+      </div>
+
+      <!-- Template Tabs -->
+      <label class="form-micro-label">Pilih Gaya Pesan:</label>
+      <div class="wa-template-tabs">
+        <button type="button" class="tab-btn active" onclick="switchWaTemplate('formal', this)">📜 Formal (Baku / Orang Tua / VIP)</button>
+        <button type="button" class="tab-btn" onclick="switchWaTemplate('casual', this)">☕ Santai (Sahabat / Teman)</button>
+        <button type="button" class="tab-btn" onclick="switchWaTemplate('english', this)">🌐 English</button>
+      </div>
+
+      <!-- Mode Acara & Tautan Undangan -->
+      <div style="margin-top: 0.85rem; background: #F8FAF9; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid #E1E8E5;">
+        <label class="form-micro-label" style="margin-bottom: 0.4rem; display: block;">Pilihan Acara &amp; Tautan Undangan:</label>
+        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+          <button type="button" class="tab-btn active" id="btnEventModeAuto" onclick="setWaEventMode('auto', this)" title="Otomatis mengikuti pengaturan acara tamu di database">
+            🔘 Sesuai Tamu (<span id="waModalGuestEventBadge">Otomatis</span>)
+          </button>
+          <button type="button" class="tab-btn" id="btnEventModeAkad" onclick="setWaEventMode('akad', this)" title="Kirim tautan &amp; jadwal Akad Nikah saja">
+            💍 Akad Saja
+          </button>
+          <button type="button" class="tab-btn" id="btnEventModeRec" onclick="setWaEventMode('reception', this)" title="Kirim tautan &amp; jadwal Syukuran saja">
+            🥂 Syukuran Saja
+          </button>
+          <button type="button" class="tab-btn" id="btnEventModeBoth" onclick="setWaEventMode('both', this)" title="Kirim tautan &amp; jadwal Kedua Acara (Akad &amp; Syukuran)">
+            ✨ Kedua Acara (Akad &amp; Syukuran)
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Tautan Kisah Kami -->
+      <div style="margin-top: 0.85rem; background: #F8FAF9; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid #E1E8E5;">
+        <label class="form-micro-label" style="margin-bottom: 0.4rem; display: block;">Format Tautan Bagian "Kisah Kami":</label>
+        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+          <button type="button" class="tab-btn active" id="btnStoryModeDefault" onclick="setWaStoryMode('default', this)" title="Mengikuti pengaturan default admin">
+            ⚙️ Default Admin
+          </button>
+          <button type="button" class="tab-btn" id="btnStoryMode0" onclick="setWaStoryMode('0', this)" title="Gunakan URL jalur /0/:slug (Tanpa Kisah Kami)">
+            🚫 Tanpa Kisah Kami (/0/)
+          </button>
+          <button type="button" class="tab-btn" id="btnStoryMode1" onclick="setWaStoryMode('1', this)" title="Gunakan URL jalur /1/:slug (Dengan Kisah Kami)">
+            📖 Dengan Kisah Kami (/1/)
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top: 0.85rem;">
+        <label class="form-micro-label" for="waMessageText" style="display: block; margin-bottom: 0.35rem;">Pratinjau &amp; Kustomisasi Pesan WhatsApp:</label>
+        <textarea id="waMessageText" class="input-adm" rows="10" style="width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; line-height: 1.5;"></textarea>
       </div>
     </div>
-  </div>
-
-  <!-- MODAL: Manual RSVP Override -->
-  <div id="rsvpModal" class="admin-modal-backdrop" style="display: none;">
-    <div class="admin-modal-box" style="max-width: 440px;">
-      <div class="admin-modal-header">
-        <h3 style="margin: 0; font-size: 1.15rem;">📝 Catat / Ubah RSVP Tamu</h3>
-        <button type="button" class="btn-close-modal" onclick="closeRsvpModal()">✕</button>
-      </div>
-      <form id="rsvpForm" method="POST" action="">
-        <div class="admin-modal-body">
-          <p style="margin: 0 0 1rem; font-size: 0.88rem; color: var(--admin-text-sub);">
-            Catat konfirmasi yang diterima secara lisan, telepon, atau chat WhatsApp untuk tamu:
-            <strong id="rsvpModalGuestName" style="color: var(--admin-text); display: block; font-size: 1rem; margin-top: 0.2rem;"></strong>
-          </p>
-
-          <div style="margin-bottom: 1rem;">
-            <label class="form-micro-label">Status Kehadiran:</label>
-            <div style="display: flex; gap: 1rem; margin-top: 0.35rem;">
-              <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
-                <input type="radio" name="attending" value="1" id="rsvpAttendingYes" onchange="toggleRsvpPax(true)">
-                <span class="badge badge-success">✓ Hadir</span>
-              </label>
-              <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
-                <input type="radio" name="attending" value="0" id="rsvpAttendingNo" onchange="toggleRsvpPax(false)">
-                <span class="badge badge-danger">✗ Tidak Hadir</span>
-              </label>
-            </div>
-          </div>
-
-          <div id="rsvpPaxWrap" style="margin-bottom: 1rem;">
-            <label class="form-micro-label">Jumlah Orang Hadir (Pax):</label>
-            <input type="number" id="rsvpPaxInput" name="pax" min="1" max="10" value="1" class="input-adm" style="width: 100%;">
-            <small style="color: var(--admin-text-sub); font-size: 0.75rem;">Maksimal kuota tamu ini: <span id="rsvpModalMaxPax">2</span> pax</small>
-          </div>
-
-          <div>
-            <label class="form-micro-label">Catatan / Ucapan:</label>
-            <textarea id="rsvpWishInput" name="wish" class="input-adm" rows="3" placeholder="Contoh: Konfirmasi via WA, hadir sekeluarga." style="width: 100%; box-sizing: border-box;"></textarea>
-          </div>
-        </div>
-        <div class="admin-modal-footer">
-          <button type="button" class="btn-adm btn-adm-outline" onclick="closeRsvpModal()">Batal</button>
-          <button type="submit" class="btn-adm btn-adm-primary">Simpan RSVP</button>
-        </div>
-      </form>
+    <div class="admin-modal-footer">
+      <button type="button" class="btn-adm btn-adm-outline" onclick="copyWaText()">📋 Salin Pesan</button>
+      <a id="waDirectBtn" href="#" target="_blank" class="btn-adm btn-adm-wa" style="text-decoration:none;" onclick="onDirectWaClick()">
+        Buka WhatsApp ↗
+      </a>
     </div>
-  </div>
+  </dialog>
 
-  <!-- MODAL: QR Code Preview -->
-  <div id="qrModal" class="admin-modal-backdrop" style="display: none;">
-    <div class="admin-modal-box" style="max-width: 340px; text-align: center;">
-      <div class="admin-modal-header">
-        <h3 id="qrGuestName" style="margin: 0; font-size: 1.1rem;"></h3>
-        <button type="button" class="btn-close-modal" onclick="document.getElementById('qrModal').style.display='none'">✕</button>
-      </div>
+  <!-- MODAL: Manual RSVP Override (Native <dialog>) -->
+  <dialog id="rsvpModal" class="admin-dialog" closedby="any" aria-labelledby="rsvpDialogTitle">
+    <div class="admin-modal-header">
+      <h1 id="rsvpDialogTitle" class="admin-modal-title">📝 Catat / Ubah RSVP Tamu</h1>
+      <button type="button" class="btn-close-modal" aria-label="Tutup dialog" onclick="closeRsvpModal()">✕</button>
+    </div>
+    <form id="rsvpForm" method="POST" action="">
       <div class="admin-modal-body">
-        <img id="qrImage" src="" alt="QR Code" style="width: 220px; height: 220px; margin: 0 auto; display: block; border: 1px solid #DFE3E8; border-radius: 8px;">
-        <p style="font-size: 0.78rem; color: var(--admin-text-sub); margin: 0.75rem 0 0;">
-          Dapat dicetak atau discan pada saat registrasi kehadiran tamu.
+        <p style="margin: 0 0 1rem; font-size: 0.88rem; color: var(--admin-text-sub);">
+          Catat konfirmasi yang diterima secara lisan, telepon, atau chat WhatsApp untuk tamu:
+          <strong id="rsvpModalGuestName" style="color: var(--admin-text); display: block; font-size: 1rem; margin-top: 0.2rem;"></strong>
         </p>
+
+        <div style="margin-bottom: 1rem;">
+          <label class="form-micro-label">Status Kehadiran:</label>
+          <div style="display: flex; gap: 1rem; margin-top: 0.35rem;">
+            <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="radio" name="attending" value="1" id="rsvpAttendingYes" onchange="toggleRsvpPax(true)">
+              <span class="badge badge-success">✓ Hadir</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="radio" name="attending" value="0" id="rsvpAttendingNo" onchange="toggleRsvpPax(false)">
+              <span class="badge badge-danger">✗ Tidak Hadir</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="rsvpPaxWrap" style="margin-bottom: 1rem;">
+          <label class="form-micro-label" for="rsvpPaxInput">Jumlah Orang Hadir (Pax):</label>
+          <input type="number" id="rsvpPaxInput" name="pax" min="1" max="10" value="1" class="input-adm" style="width: 100%;" autofocus>
+          <small style="color: var(--admin-text-sub); font-size: 0.75rem;">Maksimal kuota tamu ini: <span id="rsvpModalMaxPax">2</span> pax</small>
+        </div>
+
+        <div>
+          <label class="form-micro-label" for="rsvpWishInput">Catatan / Ucapan:</label>
+          <textarea id="rsvpWishInput" name="wish" class="input-adm" rows="3" placeholder="Contoh: Konfirmasi via WA, hadir sekeluarga." style="width: 100%; box-sizing: border-box;"></textarea>
+        </div>
       </div>
-      <div class="admin-modal-footer" style="justify-content: center;">
-        <button type="button" class="btn-adm btn-adm-outline" onclick="document.getElementById('qrModal').style.display='none'">Tutup</button>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-adm btn-adm-outline" onclick="closeRsvpModal()">Batal</button>
+        <button type="submit" class="btn-adm btn-adm-primary">Simpan RSVP</button>
       </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: QR Code Preview (Native <dialog>) -->
+  <dialog id="qrModal" class="admin-dialog admin-dialog-sm" closedby="any" aria-labelledby="qrGuestName">
+    <div class="admin-modal-header">
+      <h1 id="qrGuestName" class="admin-modal-title"></h1>
+      <button type="button" class="btn-close-modal" aria-label="Tutup dialog" onclick="AdminDialog.close('qrModal')">✕</button>
     </div>
-  </div>
+    <div class="admin-modal-body">
+      <img id="qrImage" src="" alt="QR Code" style="width: 220px; height: 220px; margin: 0 auto; display: block; border: 1px solid #DFE3E8; border-radius: 8px;">
+      <p style="font-size: 0.78rem; color: var(--admin-text-sub); margin: 0.75rem 0 0;">
+        Dapat dicetak atau discan pada saat registrasi kehadiran tamu.
+      </p>
+    </div>
+    <div class="admin-modal-footer" style="justify-content: center;">
+      <button type="button" class="btn-adm btn-adm-outline" autofocus onclick="AdminDialog.close('qrModal')">Tutup</button>
+    </div>
+  </dialog>
 
   <!-- Toast Feedback Notification -->
-  <div id="adminToast" class="admin-toast"></div>
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
 
+  <script src="/js/admin-dialogs.js"></script>
   <script>
     // Couple details for message templates (unescaped literal strings to avoid &amp; artifacts)
     var COUPLE_SHORT = <%- JSON.stringify(couple.short) %>;
@@ -725,6 +738,7 @@
       var idsInput = document.getElementById('bulkDeleteIds');
       var shareIdsInput = document.getElementById('bulkShareIds');
       var unshareIdsInput = document.getElementById('bulkUnshareIds');
+      var timeIdsInput = document.getElementById('bulkTimeIds');
 
       var ids = [];
       checkboxes.forEach(function(cb) {
@@ -738,11 +752,13 @@
         if (idsInput) idsInput.value = joined;
         if (shareIdsInput) shareIdsInput.value = joined;
         if (unshareIdsInput) unshareIdsInput.value = joined;
+        if (timeIdsInput) timeIdsInput.value = joined;
       } else {
         toolbar.style.display = 'none';
         if (idsInput) idsInput.value = '';
         if (shareIdsInput) shareIdsInput.value = '';
         if (unshareIdsInput) unshareIdsInput.value = '';
+        if (timeIdsInput) timeIdsInput.value = '';
         var master = document.getElementById('selectAllCheckbox');
         if (master) master.checked = false;
       }
@@ -768,6 +784,14 @@
       }
     }
 
+    function setEditTime(val) {
+      var el = document.getElementById('editCustomTime');
+      if (el) {
+        el.value = val;
+        el.focus();
+      }
+    }
+
     // Edit Modal Logic
     function openEditModal(g) {
       document.getElementById('editGuestForm').action = '/admin/guests/' + g.id + '/edit';
@@ -779,17 +803,18 @@
       document.getElementById('editPhone').value = g.phone || '';
       document.getElementById('editGrp').value = g.grp || '';
       document.getElementById('editEventType').value = g.event_type || 'both';
+      document.getElementById('editCustomTime').value = g.custom_time || '';
       var storyVal = 'default';
       if (g.show_story === 0 || g.show_story === '0') storyVal = '0';
       else if (g.show_story === 1 || g.show_story === '1') storyVal = '1';
       document.getElementById('editShowStory').value = storyVal;
       document.getElementById('editSlug').value = g.slug || '';
       updateEditSlugPrefix();
-      document.getElementById('editModal').style.display = 'flex';
+      AdminDialog.open('editModal');
     }
 
     function closeEditModal() {
-      document.getElementById('editModal').style.display = 'none';
+      AdminDialog.close('editModal');
     }
 
     // Manual RSVP Modal Logic
@@ -813,7 +838,7 @@
         document.getElementById('rsvpPaxInput').value = 1;
       }
       document.getElementById('rsvpWishInput').value = g.wish || '';
-      document.getElementById('rsvpModal').style.display = 'flex';
+      AdminDialog.open('rsvpModal');
     }
 
     function toggleRsvpPax(isYes) {
@@ -821,7 +846,7 @@
     }
 
     function closeRsvpModal() {
-      document.getElementById('rsvpModal').style.display = 'none';
+      AdminDialog.close('rsvpModal');
     }
 
     // Quick Feature Control: Toggle Global Kisah Kami (Code 0 or 1)
@@ -915,6 +940,22 @@
         }
       }
 
+      var timeBadge = document.getElementById('waModalTimeBadge');
+      if (timeBadge) {
+        if (g.custom_time) {
+          timeBadge.style.display = 'block';
+          timeBadge.style.marginTop = '4px';
+          timeBadge.textContent = '';
+          var timeSpan = document.createElement('span');
+          timeSpan.className = 'badge badge-time';
+          timeSpan.style.fontSize = '0.7rem';
+          timeSpan.textContent = '⏰ Waktu Khusus: ' + g.custom_time;
+          timeBadge.appendChild(timeSpan);
+        } else {
+          timeBadge.style.display = 'none';
+        }
+      }
+
       // Reset event mode to auto
       waEventMode = 'auto';
       var evButtons = ['btnEventModeAuto', 'btnEventModeAkad', 'btnEventModeRec', 'btnEventModeBoth'];
@@ -942,7 +983,7 @@
       currentWaType = 'formal';
       generateWaText('formal');
 
-      document.getElementById('waModal').style.display = 'flex';
+      AdminDialog.open('waModal');
     }
 
     function switchWaTemplate(type, btn) {
@@ -995,6 +1036,9 @@
 
       var text = '';
 
+      var akadTime = g.custom_time || '12.30 – 15.00 WIB';
+      var recTime = g.custom_time || '10.00 – 13.00 WIB';
+
       if (type === 'formal') {
         var eventDetails = '';
         var linkBlock = '';
@@ -1002,24 +1046,24 @@
 
         if (isRec) {
           eventDetails = "🗓️ *Hari/Tanggal:* Sabtu, 26 Desember 2026\n" +
-                         "⏰ *Waktu:* 10.00 – 13.00 WIB\n" +
+                         "⏰ *Waktu:* " + recTime + "\n" +
                          "📍 *Tempat:* Smamda Tower Surabaya\n" +
                          "   Jl. Pucang Anom No. 91, Kertajaya, Surabaya";
           linkBlock = "💌 *Tautan Undangan Digital:*\n" + syukuranUrl;
         } else if (isAkad) {
           eventDetails = "🗓️ *Hari/Tanggal:* Sabtu, 5 Desember 2026\n" +
-                         "⏰ *Waktu:* 12.30 – 15.00 WIB\n" +
+                         "⏰ *Waktu:* " + akadTime + "\n" +
                          "📍 *Tempat:* Masjid Agung At-Tin\n" +
                          "   Jl. Taman Mini I No. 3, Jakarta Timur";
           linkBlock = "💌 *Tautan Undangan Digital:*\n" + akadUrl;
         } else {
           eventDetails = "💍 *Akad Nikah:*\n" +
                          "🗓️ *Hari/Tanggal:* Sabtu, 5 Desember 2026\n" +
-                         "⏰ *Waktu:* 12.30 – 15.00 WIB\n" +
+                         "⏰ *Waktu:* " + akadTime + "\n" +
                          "📍 *Tempat:* Masjid Agung At-Tin, Jakarta Timur\n\n" +
                          "🥂 *Syukuran Pernikahan:*\n" +
                          "🗓️ *Hari/Tanggal:* Sabtu, 26 Desember 2026\n" +
-                         "⏰ *Waktu:* 10.00 – 13.00 WIB\n" +
+                         "⏰ *Waktu:* " + recTime + "\n" +
                          "📍 *Tempat:* Smamda Tower Surabaya";
           linkBlock = "💌 *Tautan Undangan Digital:*\n" +
                       "💍 *Tautan Akad Nikah (Jakarta):*\n" + akadUrl + "\n\n" +
@@ -1048,16 +1092,16 @@
         var eventDayName = isRec ? "hari syukuran pernikahan kami" : isAkad ? "hari akad nikah kami" : "hari bahagia kami";
 
         if (isRec) {
-          eventSchedule = "Sabtu, 26 Desember 2026 di Smamda Tower Surabaya";
+          eventSchedule = "Sabtu, 26 Desember 2026 (" + recTime + ") di Smamda Tower Surabaya";
           linkBlock = "Untuk detail lengkap susunan acara, peta lokasi, dan konfirmasi kehadiran (RSVP), silakan buka tautan undangan berikut ya:\n" +
                       "🔗 " + syukuranUrl;
         } else if (isAkad) {
-          eventSchedule = "Sabtu, 5 Desember 2026 di Masjid Agung At-Tin Jakarta";
+          eventSchedule = "Sabtu, 5 Desember 2026 (" + akadTime + ") di Masjid Agung At-Tin Jakarta";
           linkBlock = "Untuk detail lengkap susunan acara, peta lokasi, dan konfirmasi kehadiran (RSVP), silakan buka tautan undangan berikut ya:\n" +
                       "🔗 " + akadUrl;
         } else {
-          eventSchedule = "💍 *Akad Nikah:* Sabtu, 5 Des 2026 di Masjid Agung At-Tin, Jakarta\n" +
-                          "🥂 *Syukuran:* Sabtu, 26 Des 2026 di Smamda Tower, Surabaya";
+          eventSchedule = "💍 *Akad Nikah:* Sabtu, 5 Des 2026 (" + akadTime + ") di Masjid Agung At-Tin, Jakarta\n" +
+                          "🥂 *Syukuran:* Sabtu, 26 Des 2026 (" + recTime + ") di Smamda Tower, Surabaya";
           linkBlock = "Untuk detail lengkap susunan acara, peta lokasi, dan konfirmasi kehadiran (RSVP), silakan buka tautan undangan berikut ya:\n" +
                       "💍 *Tautan Akad (Jakarta):*\n🔗 " + akadUrl + "\n\n" +
                       "🥂 *Tautan Syukuran (Surabaya):*\n🔗 " + syukuranUrl;
@@ -1083,14 +1127,14 @@
 
         if (isRec) {
           eventScheduleEn = "📅 Saturday, 26 December 2026\n" +
-                            "⏰ 10.00 – 13.00 WIB (GMT+7)\n" +
+                            "⏰ " + recTime + " (GMT+7)\n" +
                             "📍 Smamda Tower, Surabaya";
           linkBlockEn = "🌷 *A special invitation awaits!*\n" +
                         "Please open our digital invitation here:\n" +
                         "🔗 " + syukuranUrl;
         } else if (isAkad) {
           eventScheduleEn = "📅 Saturday, 5 December 2026\n" +
-                            "⏰ 12.30 – 15.00 WIB (GMT+7)\n" +
+                            "⏰ " + akadTime + " (GMT+7)\n" +
                             "📍 Masjid Agung At-Tin, East Jakarta";
           linkBlockEn = "🌷 *A special invitation awaits!*\n" +
                         "Please open our digital invitation here:\n" +
@@ -1098,11 +1142,11 @@
         } else {
           eventScheduleEn = "💍 *ʿAqd al-Nikāḥ:*\n" +
                             "📅 Saturday, 5 December 2026\n" +
-                            "⏰ 12.30 – 15.00 WIB (GMT+7)\n" +
+                            "⏰ " + akadTime + " (GMT+7)\n" +
                             "📍 Masjid Agung At-Tin, East Jakarta\n\n" +
                             "🥂 *Wedding Syukuran:*\n" +
                             "📅 Saturday, 26 December 2026\n" +
-                            "⏰ 10.00 – 13.00 WIB (GMT+7)\n" +
+                            "⏰ " + recTime + " (GMT+7)\n" +
                             "📍 Smamda Tower, Surabaya";
           linkBlockEn = "🌷 *A special invitation awaits!*\n" +
                         "Please open our digital invitation here:\n" +
@@ -1270,7 +1314,7 @@
     }
 
     function closeWaModal() {
-      document.getElementById('waModal').style.display = 'none';
+      AdminDialog.close('waModal');
       currentGuestForWa = null;
     }
 
@@ -1278,13 +1322,20 @@
     function showQr(slug, name) {
       document.getElementById('qrGuestName').textContent = name;
       document.getElementById('qrImage').src = '/admin/guests/' + slug + '/qr';
-      document.getElementById('qrModal').style.display = 'flex';
+      AdminDialog.open('qrModal');
     }
 
-    // Close modals on clicking backdrop
-    window.addEventListener('click', function(e) {
-      if (e.target.classList.contains('admin-modal-backdrop')) {
-        e.target.style.display = 'none';
+    // Operator keyboard shortcut: press "/" to focus guest search
+    document.addEventListener('keydown', function(e) {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        var searchEl = document.getElementById('guestSearchInput');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+          searchEl.select();
+        }
       }
     });
   </script>

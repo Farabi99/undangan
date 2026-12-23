@@ -14,7 +14,8 @@ const HEADER_ALIASES = {
   phone: ['phone', 'hp', 'no hp', 'no. hp', 'nomor hp', 'whatsapp', 'wa', 'no wa', 'no. wa', 'nomor wa', 'telepon', 'telp', 'mobile', 'kontak'],
   grp: ['group', 'grup', 'kelompok', 'kategori', 'category', 'relasi', 'hubungan', 'instansi'],
   event_type: ['event type', 'event_type', 'acara', 'jenis acara', 'tipe acara', 'event', 'tipe', 'tema', 'design', 'sesi', 'sesi acara'],
-  show_story: ['show story', 'show_story', 'kisah kami', 'kisah_kami', 'story', 'cerita', 'love story']
+  show_story: ['show story', 'show_story', 'kisah kami', 'kisah_kami', 'story', 'cerita', 'love story'],
+  custom_time: ['custom time', 'custom_time', 'waktu', 'waktu khusus', 'jam', 'jam acara', 'sesi waktu', 'time']
 };
 
 function parseShowStory(raw) {
@@ -93,6 +94,7 @@ function parseGuestFile(buffer, maxPaxDefault) {
       grp: cleanText(r.grp, 60),
       event_type: eventType,
       show_story: parseShowStory(r.show_story),
+      custom_time: cleanText(r.custom_time, 80) || null,
       errors: [],
       warnings: [],
       duplicate: false
@@ -125,10 +127,10 @@ function parseGuestFile(buffer, maxPaxDefault) {
 
 function templateWorkbook(format) {
   const data = [
-    ['title', 'name', 'with_partner', 'partner_name', 'max_pax', 'phone', 'group', 'event_type', 'show_story'],
-    ['Bpk.', 'Farhan Pratama', 'yes', 'Dinda Permata', 2, '081234567890', 'Keluarga', 'syukuran', 'yes'],
-    ['Ibu', 'Siti Aminah', 'no', '', 1, '081987654321', 'Kantor', 'akad', 'no'],
-    ['', 'Budi Santoso', 'yes', 'Ani Lestari', 2, '081298765432', 'Sahabat', 'both', '']
+    ['title', 'name', 'with_partner', 'partner_name', 'max_pax', 'phone', 'group', 'event_type', 'show_story', 'custom_time'],
+    ['Bpk.', 'Farhan Pratama', 'yes', 'Dinda Permata', 2, '081234567890', 'Keluarga', 'syukuran', 'yes', '10.00 – 11.30 WIB'],
+    ['Ibu', 'Siti Aminah', 'no', '', 1, '081987654321', 'Kantor', 'akad', 'no', ''],
+    ['', 'Budi Santoso', 'yes', 'Ani Lestari', 2, '081298765432', 'Sahabat', 'both', '', '']
   ];
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(data);
@@ -143,7 +145,8 @@ function templateWorkbook(format) {
     { wch: 16 }, // phone
     { wch: 14 }, // group
     { wch: 14 }, // event_type
-    { wch: 12 }  // show_story
+    { wch: 12 }, // show_story
+    { wch: 20 }  // custom_time
   ];
 
   XLSX.utils.book_append_sheet(wb, ws, 'Daftar Tamu');

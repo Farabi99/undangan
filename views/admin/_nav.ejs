@@ -1,0 +1,25 @@
+<nav class="admin-nav">
+  <div class="admin-nav-brand"><%= at('brand') %><%= (typeof brandSuffix !== 'undefined' && brandSuffix) ? ' (' + brandSuffix + ')' : '' %></div>
+  <div class="admin-nav-links">
+    <a href="/admin/guests" class="<%= activePage === 'guests' ? 'active' : '' %>"><%= at('nav.guests') %></a>
+    <a href="/admin/import" class="<%= activePage === 'import' ? 'active' : '' %>"><%= at('nav.import') %></a>
+    <a href="/admin/rsvps" class="<%= activePage === 'rsvps' ? 'active' : '' %>"><%= at('nav.rsvps') %></a>
+    <a href="/admin/wishes" class="<%= activePage === 'wishes' ? 'active' : '' %>"><%= at('nav.wishes') %></a>
+    <a href="/admin/recordings" class="<%= activePage === 'recordings' ? 'active' : '' %>"><%= at('nav.recordings') %></a>
+    <% if (typeof showExport === 'undefined' || showExport) { %>
+      <div class="export-dropdown-wrap">
+        <button type="button" class="btn-adm btn-adm-outline" onclick="toggleExportMenu(event)"><%= at('nav.export') %></button>
+        <div id="exportMenu" class="export-menu-dropdown">
+          <a href="/admin/export?format=xlsx" class="export-menu-item"><%= at('nav.exportXlsx') %></a>
+          <a href="/admin/export?format=csv" class="export-menu-item"><%= at('nav.exportCsv') %></a>
+        </div>
+      </div>
+    <% } %>
+    <div class="admin-lang-switch" role="group" aria-label="Language">
+      <a href="/admin/lang/id" class="<%= adminLang === 'id' ? 'active' : '' %>" hreflang="id">ID</a>
+      <a href="/admin/lang/en" class="<%= adminLang === 'en' ? 'active' : '' %>" hreflang="en">EN</a>
+    </div>
+    <a href="/" target="_blank"><%= at('nav.viewSite') %></a>
+    <a href="/admin/logout" style="color: #FFA39E;"><%= at('nav.logout') %></a>
+  </div>
+</nav>
